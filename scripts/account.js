@@ -363,42 +363,8 @@ function accountPanelHtml(tab, user) {
     return ordersPanelHtml(user);
   }
 
-  const address = user.address || {};
-
   if (tab === "address") {
-    return /* HTML */ `
-      <form
-        class="stack-form"
-        data-form="address"
-        novalidate
-      >
-        <h2>Địa chỉ</h2>
-        <p class="muted">Địa chỉ nhận hàng mặc định của bạn.</p>
-        ${fieldHtml({
-          name: "province",
-          label: "Tỉnh / Thành phố",
-          value: address.province || "",
-        })}
-        ${fieldHtml({
-          name: "district",
-          label: "Quận / Huyện",
-          value: address.district || "",
-        })}
-        ${fieldHtml({ name: "ward", label: "Phường / Xã", value: address.ward || "" })}
-        ${fieldHtml({
-          name: "address",
-          label: "Địa chỉ cụ thể",
-          value: address.address || "",
-          autocomplete: "street-address",
-        })}
-        <button
-          class="btn"
-          type="submit"
-        >
-          Lưu địa chỉ
-        </button>
-      </form>
-    `;
+    return addressBookHtml(user);
   }
 
   if (tab === "password") {
@@ -615,33 +581,229 @@ formHandlers.profile = (form) => {
   toast("Đã lưu thông tin cá nhân.");
 };
 
-formHandlers.address = (form) => {
-  const values = readForm(form);
-  const errors = {};
-  const required = [
-    ["province", "Vui lòng nhập tỉnh / thành phố"],
-    ["district", "Vui lòng nhập quận / huyện"],
-    ["ward", "Vui lòng nhập phường / xã"],
-    ["address", "Vui lòng nhập địa chỉ cụ thể"],
-  ];
+// ---------- Sổ địa chỉ (tối đa 3 địa chỉ, địa chỉ đầu tiên là mặc định) ----------
 
-  for (const [name, message] of required) {
-    if (values[name].trim() === "") {
-      errors[name] = message;
-    }
+// Ô nhập đang mở: "new" (thêm mới), mã địa chỉ (đang sửa) hoặc null (đóng).
+let editingAddressId = null;
+
+// Các ô của một địa chỉ có người nhận. Dùng ở sổ địa chỉ và trang thanh toán.
+function addressFieldsHtml(values) {
+  return (
+    '<div class="form-grid">' +
+    fieldHtml({
+      name: "fullName",
+      label: "Họ tên người nhận",
+      value: values.fullName || "",
+      autocomplete: "name",
+    }) +
+    fieldHtml({
+      name: "phone",
+      label: "Số điện thoại",
+      type: "tel",
+      value: values.phone || "",
+      autocomplete: "tel",
+    }) +
+    selectHtml({
+      name: "province",
+      label: "Tỉnh / Thành phố",
+      value: isProvince(values.province) ? values.province : "",
+      options: [
+        { value: "", label: "— Chọn tỉnh / thành phố —" },
+        ...PROVINCES.map((name) => ({ value: name, label: name })),
+      ],
+    }) +
+    fieldHtml({
+      name: "ward",
+      label: "Phường / Xã",
+      value: values.ward || "",
+      placeholder: "Ví dụ: Phường Hải Châu",
+    }) +
+    fieldHtml({
+      name: "address",
+      label: "Số nhà, tên đường",
+      value: values.address || "",
+      placeholder: "Ví dụ: 45 Trần Phú",
+      autocomplete: "street-address",
+    }) +
+    "</div>"
+  );
+}
+
+function addressBookHtml(user) {
+  const list = user.addresses || [];
+  const isFull = list.length >= MAX_ADDRESSES;
+  const editing =
+    editingAddressId === "new"
+      ? { fullName: user.fullName, phone: user.phone }
+      : list.find((item) => item.id === editingAddressId);
+  const cards = list
+    .map(
+      (item, index) => /* HTML */ `
+        <li class="address-card ${index === 0 ? "default" : ""}">
+          <div>
+            <strong>${esc(item.fullName)}</strong>
+            <span class="muted">· ${esc(item.phone)}</span>
+            ${index === 0 ? '<span class="address-badge">Mặc định</span>' : ""}
+          </div>
+          <p>${esc(formatAddress(item))}</p>
+          ${isProvince(item.province)
+            ? ""
+            : '<p class="address-warning">Tỉnh / thành phố đã thay đổi sau sáp nhập: vui lòng bấm “Sửa” để chọn lại.</p>'}
+          <div class="address-actions">
+            <button
+              type="button"
+              class="btn light small"
+              data-action="address-edit"
+              data-id="${esc(item.id)}"
+            >
+              Sửa
+            </button>
+            ${index > 0
+              ? '<button type="button" class="btn light small" data-action="address-default" data-id="' +
+                esc(item.id) +
+                '">Đặt làm mặc định</button>'
+              : ""}
+            <button
+              type="button"
+              class="btn light small danger-text"
+              data-action="address-delete"
+              data-id="${esc(item.id)}"
+            >
+              Xóa
+            </button>
+          </div>
+        </li>
+      `,
+    )
+    .join("");
+  const formHtml = editing
+    ? /* HTML */ `
+        <form
+          class="stack-form panel address-form"
+          data-form="address"
+          novalidate
+        >
+          <h3>${editingAddressId === "new" ? "Thêm địa chỉ mới" : "Sửa địa chỉ"}</h3>
+          ${addressFieldsHtml(editing)}
+          <div class="buttons">
+            <button
+              class="btn"
+              type="submit"
+            >
+              ${editingAddressId === "new" ? "Lưu địa chỉ" : "Cập nhật địa chỉ"}
+            </button>
+            <button
+              type="button"
+              class="btn light"
+              data-action="address-cancel"
+            >
+              Hủy
+            </button>
+          </div>
+        </form>
+      `
+    : "";
+
+  return /* HTML */ `
+    <div class="address-book">
+      <div class="address-head">
+        <div>
+          <h2>Sổ địa chỉ</h2>
+          <p class="muted">
+            Lưu tối đa ${MAX_ADDRESSES} địa chỉ (${list.length}/${MAX_ADDRESSES}). Khi
+            thanh toán, bạn chọn một trong các địa chỉ này.
+          </p>
+        </div>
+        ${editing
+          ? ""
+          : '<button type="button" class="btn small" data-action="address-new"' +
+            (isFull ? " disabled" : "") +
+            ">+ Thêm địa chỉ</button>"}
+      </div>
+      ${list.length === 0 && !editing
+        ? '<p class="address-empty">Bạn chưa có địa chỉ giao hàng nào. Bấm “Thêm địa chỉ” để thêm.</p>'
+        : ""}
+      <ul class="address-list">
+        ${cards}
+      </ul>
+      ${formHtml}
+    </div>
+  `;
+}
+
+function refreshAddressBook() {
+  const panel = document.getElementById("account-panel");
+  const user = currentUser();
+
+  if (panel && user) {
+    panel.innerHTML = addressBookHtml(user);
   }
+}
 
-  if (showFormErrors(form, errors)) {
+actions["address-new"] = () => {
+  editingAddressId = "new";
+  refreshAddressBook();
+};
+
+actions["address-edit"] = (button) => {
+  editingAddressId = button.dataset.id;
+  refreshAddressBook();
+};
+
+actions["address-cancel"] = () => {
+  editingAddressId = null;
+  refreshAddressBook();
+};
+
+actions["address-default"] = (button) => {
+  setDefaultAddress(button.dataset.id);
+  refreshAddressBook();
+  toast("Đã đặt làm địa chỉ mặc định.");
+};
+
+actions["address-delete"] = (button) => {
+  const user = currentUser();
+  const item = ((user && user.addresses) || []).find(
+    (address) => address.id === button.dataset.id,
+  );
+
+  if (!item) {
     return;
   }
 
-  updateAddress({
-    province: values.province.trim(),
-    district: values.district.trim(),
-    ward: values.ward.trim(),
-    address: values.address.trim(),
+  confirmDialog({
+    title: "Xóa địa chỉ",
+    message:
+      'Xóa địa chỉ "' + formatAddress(item) + '"? Đơn hàng đã đặt không bị ảnh hưởng.',
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      deleteAddress(item.id);
+      if (editingAddressId === item.id) editingAddressId = null;
+      refreshAddressBook();
+      toast("Đã xóa địa chỉ.");
+    },
   });
-  toast("Đã lưu địa chỉ giao hàng.");
+};
+
+formHandlers.address = (form) => {
+  const values = readForm(form);
+
+  if (showFormErrors(form, validateAddressValues(values))) {
+    return;
+  }
+
+  const isNew = editingAddressId === "new";
+  const result = saveAddress(values, isNew ? undefined : editingAddressId);
+
+  if (!result.ok) {
+    toast(result.message, "error");
+    return;
+  }
+
+  editingAddressId = null;
+  refreshAddressBook();
+  toast(isNew ? "Đã thêm địa chỉ giao hàng." : "Đã cập nhật địa chỉ.");
 };
 
 formHandlers.password = (form) => {
@@ -741,16 +903,6 @@ function bankQrHtml(amount, orderId) {
   `;
 }
 
-const checkoutFields = [
-  ["fullName", "Họ và tên", "Vui lòng nhập họ và tên"],
-  ["phone", "Số điện thoại", "Vui lòng nhập số điện thoại"],
-  ["email", "Email", "Vui lòng nhập email"],
-  ["province", "Tỉnh / Thành phố", "Vui lòng nhập tỉnh / thành phố"],
-  ["district", "Quận / Huyện", "Vui lòng nhập quận / huyện"],
-  ["ward", "Phường / Xã", "Vui lòng nhập phường / xã"],
-  ["address", "Địa chỉ cụ thể", "Vui lòng nhập địa chỉ cụ thể"],
-];
-
 function renderCheckoutPage() {
   const lines = cartLines();
 
@@ -832,26 +984,81 @@ function renderCheckoutPage() {
     return;
   }
 
-  // Người đã đăng nhập thì điền sẵn thông tin giao hàng từ tài khoản.
+  // Khách đã đăng nhập và có sổ địa chỉ: chỉ chọn một địa chỉ (không sửa tại đây).
+  // Khách vãng lai, hoặc đã đăng nhập nhưng sổ địa chỉ trống: nhập địa chỉ.
   const user = currentUser();
-  const address = (user && user.address) || {};
-  const prefill = {
-    fullName: user ? user.fullName : "",
-    phone: user ? user.phone : "",
-    email: user ? user.email : "",
-    province: address.province || "",
-    district: address.district || "",
-    ward: address.ward || "",
-    address: address.address || "",
-  };
+  const savedAddresses = (user && user.addresses) || [];
   const totals = calculateTotals(lines);
-  const fieldsHtml = checkoutFields
-    .map(([name, label]) => {
-      const type = name === "email" ? "email" : name === "phone" ? "tel" : "text";
+  let shippingHtml;
 
-      return fieldHtml({ name, label, type, value: prefill[name] });
-    })
-    .join("");
+  if (user && savedAddresses.length > 0) {
+    const firstUsable = savedAddresses.find((item) => isProvince(item.province));
+    const options = savedAddresses
+      .map((item) => {
+        const usable = isProvince(item.province);
+        const checked = firstUsable && item.id === firstUsable.id;
+
+        return /* HTML */ `
+          <label class="address-option ${usable ? "" : "disabled"}">
+            <input
+              type="radio"
+              name="shippingAddress"
+              value="${esc(item.id)}"
+              ${checked ? "checked" : ""}
+              ${usable ? "" : "disabled"}
+            />
+            <span>
+              <strong>${esc(item.fullName)}</strong>
+              <span class="muted">· ${esc(item.phone)}</span>
+              <span class="address-line">${esc(formatAddress(item))}</span>
+              ${usable
+                ? ""
+                : '<span class="address-warning">Tỉnh / thành phố cũ: cần sửa trong sổ địa chỉ trước khi dùng.</span>'}
+            </span>
+          </label>
+        `;
+      })
+      .join("");
+
+    shippingHtml = /* HTML */ `
+      <div class="address-head">
+        <h2>Thông tin giao hàng</h2>
+        <a href="#tai-khoan/address">Quản lý sổ địa chỉ</a>
+      </div>
+      <p class="muted">
+        Chọn địa chỉ nhận hàng. Muốn đổi thông tin, hãy sửa trong sổ địa chỉ.
+      </p>
+      <div class="address-options">${options}</div>
+      <p
+        class="field-error"
+        data-error-for="shippingAddress"
+      ></p>
+      <p class="muted">
+        Email nhận thông báo:
+        <strong>${esc(user.email)}</strong>
+      </p>
+    `;
+  } else {
+    shippingHtml = /* HTML */ `
+      <h2>Thông tin giao hàng</h2>
+      ${user
+        ? '<p class="address-note">Bạn chưa có địa chỉ trong sổ địa chỉ. Địa chỉ nhập dưới đây sẽ được lưu lại cho lần mua sau.</p>'
+        : ""}
+      ${addressFieldsHtml({
+        fullName: user ? user.fullName : "",
+        phone: user ? user.phone : "",
+      })}
+      ${user
+        ? ""
+        : fieldHtml({
+            name: "email",
+            label: "Email",
+            type: "email",
+            autocomplete: "email",
+          })}
+    `;
+  }
+
   const summaryItems = lines
     .map(
       (line) => /* HTML */ `
@@ -877,14 +1084,11 @@ function renderCheckoutPage() {
         >
           <div class="checkout-main">
             <section class="panel">
-              <h2>Thông tin giao hàng</h2>
-              <div class="form-grid">
-                ${fieldsHtml}
-                ${textareaHtml({
-                  name: "note",
-                  label: "Ghi chú đơn hàng (không bắt buộc)",
-                })}
-              </div>
+              ${shippingHtml}
+              ${textareaHtml({
+                name: "note",
+                label: "Ghi chú đơn hàng (không bắt buộc)",
+              })}
             </section>
             <fieldset class="panel">
               <legend>Phương thức thanh toán</legend>
@@ -967,50 +1171,70 @@ formHandlers.checkout = (form) => {
   }
 
   const values = readForm(form);
-  const errors = {};
-
-  for (const [name, , message] of checkoutFields) {
-    if (values[name].trim() === "") {
-      errors[name] = message;
-    }
-  }
-
-  if (!errors.phone && !isValidPhone(values.phone)) {
-    errors.phone = "Số điện thoại không hợp lệ (ví dụ: 0901234567)";
-  }
-
-  if (!errors.email && !isValidEmail(values.email)) {
-    errors.email = "Email phải là địa chỉ Gmail (ví dụ: ten@gmail.com)";
-  }
-
+  const user = currentUser();
+  const savedAddresses = (user && user.addresses) || [];
   const errorLine = form.querySelector("[data-form-error]");
+  let customer;
+  let shipping;
 
-  if (showFormErrors(form, errors)) {
-    errorLine.textContent = "Vui lòng kiểm tra lại các thông tin được đánh dấu.";
+  if (user && savedAddresses.length > 0) {
+    const chosen = savedAddresses.find(
+      (item) => item.id === values.shippingAddress && isProvince(item.province),
+    );
 
-    return;
+    if (!chosen) {
+      showFormErrors(form, {
+        shippingAddress:
+          "Vui lòng chọn địa chỉ giao hàng (hoặc cập nhật lại trong sổ địa chỉ).",
+      });
+      errorLine.textContent = "Vui lòng chọn địa chỉ giao hàng.";
+      return;
+    }
+
+    customer = { fullName: chosen.fullName, phone: chosen.phone, email: user.email };
+    shipping = toShipping(chosen);
+  } else {
+    const errors = validateAddressValues(values);
+
+    // Khách đã đăng nhập dùng email của tài khoản, khách vãng lai phải nhập email.
+    if (!user) {
+      if (!String(values.email || "").trim()) errors.email = "Vui lòng nhập email";
+      else if (!isValidEmail(values.email))
+        errors.email = "Email phải là địa chỉ Gmail (ví dụ: ten@gmail.com)";
+    }
+
+    if (showFormErrors(form, errors)) {
+      errorLine.textContent = "Vui lòng kiểm tra lại các thông tin được đánh dấu.";
+      return;
+    }
+
+    customer = {
+      fullName: values.fullName.trim(),
+      phone: values.phone.trim(),
+      email: normalizeEmail(user ? user.email : values.email),
+    };
+    shipping = {
+      province: values.province,
+      ward: values.ward.trim(),
+      address: values.address.trim(),
+    };
+
+    // Khách đã đăng nhập nhưng sổ địa chỉ trống: lưu địa chỉ này làm địa chỉ đầu tiên.
+    if (user) {
+      saveAddress(values);
+    }
   }
 
   errorLine.textContent = "";
 
   const lines = cartLines();
   const totals = calculateTotals(lines);
-  const user = currentUser();
 
   // Tạo đơn hàng (lưu trong LocalStorage) rồi làm trống giỏ hàng.
   const order = placeOrder({
     userId: user ? user.id : null,
-    customer: {
-      fullName: values.fullName.trim(),
-      phone: values.phone.trim(),
-      email: normalizeEmail(values.email),
-    },
-    shipping: {
-      province: values.province.trim(),
-      district: values.district.trim(),
-      ward: values.ward.trim(),
-      address: values.address.trim(),
-    },
+    customer,
+    shipping,
     note: values.note.trim(),
     payment: values.payment,
     items: lines.map((line) => ({

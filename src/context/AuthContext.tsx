@@ -3,8 +3,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { seedUsers } from "@/data/seed-users";
+import { MAX_ADDRESSES, upgradeUsers, type AddressForm } from "@/lib/address";
 import { readText, removeKey, STORAGE_KEYS, writeText } from "@/lib/storage";
-import type { ActionResult, Address, User, UserRole } from "@/types/store";
+import type { ActionResult, SavedAddress, User, UserRole } from "@/types/store";
 
 type RegisterInput = {
   fullName: string;
@@ -29,7 +30,11 @@ type AuthContextValue = {
   login: (email: string, password: string, remember: boolean) => ActionResult;
   logout: () => void;
   updateProfile: (input: ProfileInput) => ActionResult;
-  updateAddress: (address: Address) => void;
+  // Sổ địa chỉ (tối đa 3): thêm mới khi không có `id`, sửa khi có `id`.
+  saveAddress: (input: AddressForm, id?: string) => ActionResult;
+  deleteAddress: (id: string) => void;
+  // Đưa địa chỉ lên đầu danh sách, trở thành địa chỉ mặc định
+  setDefaultAddress: (id: string) => void;
   changePassword: (currentPassword: string, newPassword: string) => ActionResult;
   setUserLocked: (userId: string, locked: boolean) => ActionResult;
   setUserRole: (userId: string, role: UserRole) => ActionResult;
@@ -47,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     STORAGE_KEYS.users,
     seedUsers,
     Array.isArray,
+    upgradeUsers,
   );
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
@@ -157,8 +163,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }
 
-  function updateAddress(address: Address) {
-    patchCurrentUser({ address });
+  function setAddresses(update: (list: SavedAddress[]) => SavedAddress[]) {
+    if (!currentUser) {
+      return;
+    }
+
+    patchCurrentUser({ addresses: update(currentUser.addresses ?? []) });
+  }
+
+  function saveAddress(input: AddressForm, id?: string): ActionResult {
+    if (!currentUser) {
+      return { ok: false, message: "Bạn cần đăng nhập để thực hiện thao tác này." };
+    }
+
+    const list = currentUser.addresses ?? [];
+
+    if (!id && list.length >= MAX_ADDRESSES) {
+      return {
+        ok: false,
+        message: `Mỗi tài khoản chỉ lưu được ${MAX_ADDRESSES} địa chỉ. Hãy sửa hoặc xóa bớt.`,
+      };
+    }
+
+    const address: SavedAddress = {
+      id: id ?? `dc-${Date.now().toString(36)}`,
+      fullName: input.fullName.trim(),
+      phone: input.phone.trim(),
+      province: input.province,
+      ward: input.ward.trim(),
+      address: input.address.trim(),
+    };
+
+    setAddresses((current) =>
+      id
+        ? current.map((item) => (item.id === id ? address : item))
+        : [...current, address],
+    );
+
+    return { ok: true };
+  }
+
+  function deleteAddress(id: string) {
+    setAddresses((current) => current.filter((item) => item.id !== id));
+  }
+
+  function setDefaultAddress(id: string) {
+    setAddresses((current) => {
+      const chosen = current.find((item) => item.id === id);
+
+      return chosen ? [chosen, ...current.filter((item) => item.id !== id)] : current;
+    });
   }
 
   function changePassword(currentPassword: string, newPassword: string): ActionResult {
@@ -217,7 +271,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         updateProfile,
-        updateAddress,
+        saveAddress,
+        deleteAddress,
+        setDefaultAddress,
         changePassword,
         setUserLocked,
         setUserRole,

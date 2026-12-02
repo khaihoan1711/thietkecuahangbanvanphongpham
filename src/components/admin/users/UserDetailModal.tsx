@@ -3,6 +3,7 @@
 import Modal from "@/components/ui/Modal";
 import OrderStatusBadge from "@/components/ui/OrderStatusBadge";
 import { useOrders } from "@/context/OrderContext";
+import { formatAddress } from "@/lib/address";
 import { formatDate, formatVND } from "@/lib/format";
 import type { User } from "@/types/store";
 
@@ -20,15 +21,15 @@ export default function UserDetailModal({
     .filter((order) => order.status === "delivered")
     .reduce((sum, order) => sum + order.total, 0);
 
-  const address = user.address
-    ? [
-        user.address.address,
-        user.address.ward,
-        user.address.district,
-        user.address.province,
-      ]
-        .filter(Boolean)
-        .join(", ")
+  // Sổ địa chỉ (tối đa 3), địa chỉ đầu tiên là mặc định.
+  const addresses = user.addresses ?? [];
+  const address = addresses.length
+    ? addresses
+        .map(
+          (item, index) =>
+            `${index + 1}. ${item.fullName} · ${item.phone} — ${formatAddress(item)}`,
+        )
+        .join("\n")
     : "Chưa cập nhật";
 
   const infoRows = [
@@ -38,7 +39,7 @@ export default function UserDetailModal({
     ["Quyền", user.role === "admin" ? "Quản trị viên (Admin)" : "Người dùng (User)"],
     ["Trạng thái", user.isLocked ? "Đã bị khóa" : "Đang hoạt động"],
     ["Ngày tạo", formatDate(user.createdAt)],
-    ["Địa chỉ", address],
+    [`Sổ địa chỉ (${addresses.length})`, address],
     ["Tổng đã mua (đơn đã giao)", formatVND(totalSpent)],
   ];
 
@@ -51,7 +52,7 @@ export default function UserDetailModal({
         {infoRows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-ink-muted">{label}</dt>
-            <dd className="font-medium text-ink">{value}</dd>
+            <dd className="whitespace-pre-line font-medium text-ink">{value}</dd>
           </div>
         ))}
       </dl>

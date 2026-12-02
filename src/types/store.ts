@@ -17,11 +17,20 @@ export interface Category {
 
 export type UserRole = "admin" | "user";
 
+// Địa chỉ giao hàng. Từ 1/7/2025 không còn cấp quận/huyện, nên `district` chỉ còn
+// ở dữ liệu cũ (đơn hàng, địa chỉ đã lưu trước đó).
 export interface Address {
   province: string;
-  district: string;
+  district?: string;
   ward: string;
   address: string;
+}
+
+// Một địa chỉ trong sổ địa chỉ của tài khoản (tối đa 3), kèm người nhận.
+export interface SavedAddress extends Address {
+  id: string;
+  fullName: string;
+  phone: string;
 }
 
 export interface User {
@@ -35,6 +44,9 @@ export interface User {
   isLocked: boolean;
   // Thời điểm tạo tài khoản, định dạng ISO
   createdAt: string;
+  // Sổ địa chỉ (tối đa 3). Địa chỉ đầu tiên là địa chỉ mặc định.
+  addresses?: SavedAddress[];
+  // Địa chỉ cũ (một địa chỉ) của dữ liệu đã lưu trước đây, được chuyển sang `addresses`.
   address?: Address;
 }
 

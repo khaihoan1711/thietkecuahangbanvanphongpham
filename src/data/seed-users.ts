@@ -27,12 +27,24 @@ export const seedUsers: User[] = [
     role: "user",
     isLocked: false,
     createdAt: "2026-05-20T09:15:00.000Z",
-    address: {
-      province: "Thừa Thiên Huế",
-      district: "Thành phố Huế",
-      ward: "Phường Vĩnh Ninh",
-      address: "12 Lê Lợi",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Nguyễn Văn A",
+        phone: "0901234567",
+        province: "Huế",
+        ward: "Phường Thuận Hóa",
+        address: "12 Lê Lợi",
+      },
+      {
+        id: "dc-2",
+        fullName: "Nguyễn Văn A",
+        phone: "0901234567",
+        province: "Đà Nẵng",
+        ward: "Phường Hải Châu",
+        address: "20 Bạch Đằng",
+      },
+    ],
   },
   {
     id: "u-tranthib",
@@ -43,12 +55,16 @@ export const seedUsers: User[] = [
     role: "user",
     isLocked: false,
     createdAt: "2026-06-02T10:30:00.000Z",
-    address: {
-      province: "Đà Nẵng",
-      district: "Quận Hải Châu",
-      ward: "Phường Thạch Thang",
-      address: "45 Trần Phú",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Trần Thị B",
+        phone: "0912345678",
+        province: "Đà Nẵng",
+        ward: "Phường Hải Châu",
+        address: "45 Trần Phú",
+      },
+    ],
   },
   {
     id: "u-lethic",
@@ -59,12 +75,16 @@ export const seedUsers: User[] = [
     role: "user",
     isLocked: false,
     createdAt: "2026-07-18T14:00:00.000Z",
-    address: {
-      province: "Hà Nội",
-      district: "Quận Cầu Giấy",
-      ward: "Phường Dịch Vọng",
-      address: "8 Xuân Thủy",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Lê Thị C",
+        phone: "0987654321",
+        province: "Hà Nội",
+        ward: "Phường Cầu Giấy",
+        address: "8 Xuân Thủy",
+      },
+    ],
   },
   {
     id: "u-phamvand",

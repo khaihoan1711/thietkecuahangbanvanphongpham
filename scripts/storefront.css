@@ -284,3 +284,116 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
 .fav-count {
   background: #ef4444;
 }
+/* ---------- Sổ địa chỉ và chọn địa chỉ khi thanh toán ---------- */
+.address-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.address-head h2 {
+  margin: 0;
+}
+.address-head a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.address-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.address-card {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.address-card.default {
+  border-color: var(--primary);
+  background: #e6f2ff66;
+}
+.address-card p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.address-badge {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--primary);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+.address-warning {
+  display: block;
+  margin-top: 4px;
+  color: #c2410c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.danger-text {
+  color: #b91c1c;
+}
+.address-empty {
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.address-form {
+  margin-top: 16px;
+}
+.address-options {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.address-option {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.address-option:has(input:checked) {
+  border-color: var(--primary);
+  background: #e6f2ff66;
+}
+.address-option.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.address-option input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.address-line {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.address-note {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e6f2ff;
+  color: var(--primary);
+  font-size: 14px;
+}
+.pre-line {
+  white-space: pre-line;
+}

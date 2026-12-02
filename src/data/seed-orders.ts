@@ -1,6 +1,7 @@
 import { calculateTotals } from "@/data/cart";
 import { seedProducts } from "@/data/products";
 import { seedUsers } from "@/data/seed-users";
+import { toShipping } from "@/lib/address";
 import type { Order, OrderItem, OrderStatus } from "@/types/store";
 
 // Một dòng đơn hàng mẫu: [mã sản phẩm, số lượng]
@@ -35,7 +36,9 @@ function makeOrder(
 ): Order {
   const user = seedUsers.find((item) => item.id === userId);
 
-  if (!user || !user.address) {
+  const address = user?.addresses?.[0];
+
+  if (!user || !address) {
     throw new Error(`Tài khoản mẫu không có địa chỉ: ${userId}`);
   }
 
@@ -51,7 +54,7 @@ function makeOrder(
       phone: user.phone,
       email: user.email,
     },
-    shipping: user.address,
+    shipping: toShipping(address),
     note: "",
     payment: "cod",
     items,

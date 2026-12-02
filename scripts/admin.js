@@ -1917,15 +1917,22 @@ actions["user-view"] = (button) => {
   const spent = list
     .filter((order) => order.status === "delivered")
     .reduce((sum, order) => sum + order.total, 0);
-  const address = user.address
-    ? [
-        user.address.address,
-        user.address.ward,
-        user.address.district,
-        user.address.province,
-      ]
-        .filter(Boolean)
-        .join(", ")
+  // Sổ địa chỉ (tối đa 3), địa chỉ đầu tiên là mặc định.
+  const addresses = user.addresses || [];
+  const address = addresses.length
+    ? addresses
+        .map(
+          (item, index) =>
+            index +
+            1 +
+            ". " +
+            item.fullName +
+            " · " +
+            item.phone +
+            " — " +
+            formatAddress(item),
+        )
+        .join("\n")
     : "Chưa cập nhật";
   const infoRows = [
     ["Họ và tên", user.fullName],
@@ -1934,12 +1941,16 @@ actions["user-view"] = (button) => {
     ["Quyền", user.role === "admin" ? "Quản trị viên (Admin)" : "Người dùng (User)"],
     ["Trạng thái", user.isLocked ? "Đã bị khóa" : "Đang hoạt động"],
     ["Ngày tạo", formatDate(user.createdAt)],
-    ["Địa chỉ", address],
+    ["Sổ địa chỉ (" + addresses.length + ")", address],
     ["Tổng đã mua (đơn đã giao)", money(spent)],
   ]
     .map(
       ([label, value]) =>
-        "<div><dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd></div>",
+        "<div><dt>" +
+        esc(label) +
+        '</dt><dd class="pre-line">' +
+        esc(value) +
+        "</dd></div>",
     )
     .join("");
   const orderRows =

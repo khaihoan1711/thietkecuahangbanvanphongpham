@@ -1,36 +1,44 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import { seedCategories } from "@/data/products";
 
 // Thông tin liên hệ cửa hàng. Bản HTML có chân trang riêng trong templates/storefront.html.
 const contact = {
   phone: "0365392002",
   email: "khaihoanhuetran@gmail.com",
-  facebookUrl: "https://www.facebook.com/khai.hoan.05",
-  facebookLabel: "Facebook KhaiHoanShop",
   hours: "08:00 - 21:00, Thứ 2 - Chủ nhật",
 };
 
-// Bấm vào email sẽ mở trang soạn thư của Gmail (trên web) gửi tới cửa hàng.
-const gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" + contact.email;
+// Các nút "Kết nối với chúng tôi": mở Facebook, Zalo (theo số điện thoại) và Gmail.
+const socials = [
+  {
+    label: "Facebook KhaiHoanShop",
+    href: "https://www.facebook.com/khai.hoan.05",
+    icon: "facebook",
+  },
+  {
+    label: `Nhắn Zalo ${contact.phone}`,
+    href: `https://zalo.me/${contact.phone}`,
+    icon: "zalo",
+  },
+  {
+    label: `Gửi email tới ${contact.email}`,
+    // Mở trang soạn thư của Gmail (trên web) gửi tới cửa hàng.
+    href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + contact.email,
+    icon: "mail",
+  },
+] as const;
 
-const contactLinkStyle = "hover:text-white hover:underline";
+// Liên kết tới các trang có thật của website.
+const shopLinks = [
+  { label: "Tất cả sản phẩm", href: "/san-pham" },
+  { label: "Sản phẩm yêu thích", href: "/yeu-thich" },
+  { label: "Giỏ hàng", href: "/gio-hang" },
+  { label: "Đơn hàng của tôi", href: "/tai-khoan?tab=orders" },
+  { label: "Tài khoản của tôi", href: "/tai-khoan" },
+];
 
 export default function Footer() {
-  const policies = [
-    "Hướng dẫn đặt hàng",
-    "Phương thức thanh toán",
-    "Chính sách vận chuyển",
-    "Đổi trả & hoàn tiền",
-    "Bảo mật thông tin",
-  ];
-  const support = [
-    "Giới thiệu cửa hàng",
-    "Câu hỏi thường gặp",
-    "Theo dõi đơn hàng",
-    "Liên hệ hỗ trợ",
-    "Sơ đồ website",
-  ];
-
   return (
     <footer
       id="lien-he"
@@ -85,34 +93,6 @@ export default function Footer() {
             </li>
             <li className="flex gap-2">
               <Icon
-                name="mail"
-                size={17}
-              />{" "}
-              <a
-                href={gmailUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={contactLinkStyle}
-              >
-                {contact.email}
-              </a>
-            </li>
-            <li className="flex gap-2">
-              <Icon
-                name="facebook"
-                size={17}
-              />{" "}
-              <a
-                href={contact.facebookUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={contactLinkStyle}
-              >
-                {contact.facebookLabel}
-              </a>
-            </li>
-            <li className="flex gap-2">
-              <Icon
                 name="clock"
                 size={17}
               />{" "}
@@ -122,31 +102,31 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-bold text-white">Chính sách bán hàng</h3>
+          <h3 className="font-bold text-white">Danh mục sản phẩm</h3>
           <ul className="mt-4 space-y-2 text-sm text-footer-muted">
-            {policies.map((x) => (
-              <li key={x}>
-                <a
-                  href="#"
+            {seedCategories.map((category) => (
+              <li key={category.id}>
+                <Link
+                  href={`/danh-muc/${category.id}`}
                   className="hover:text-white"
                 >
-                  {x}
-                </a>
+                  {category.label}
+                </Link>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <h3 className="font-bold text-white">Hỗ trợ khách hàng</h3>
+          <h3 className="font-bold text-white">Mua sắm & tài khoản</h3>
           <ul className="mt-4 space-y-2 text-sm text-footer-muted">
-            {support.map((x) => (
-              <li key={x}>
-                <a
-                  href="#"
+            {shopLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
                   className="hover:text-white"
                 >
-                  {x}
-                </a>
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -154,22 +134,29 @@ export default function Footer() {
         <div>
           <h3 className="font-bold text-white">Kết nối với chúng tôi</h3>
           <div className="mt-4 flex gap-2">
-            {["facebook", "instagram", "youtube"].map((name) => (
+            {socials.map((social) => (
               <a
-                key={name}
-                href={name === "facebook" ? contact.facebookUrl : "#"}
-                target={name === "facebook" ? "_blank" : undefined}
-                rel={name === "facebook" ? "noopener noreferrer" : undefined}
-                aria-label={name}
+                key={social.icon}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                title={social.label}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 hover:bg-white/10"
               >
-                <Icon name={name as "facebook" | "instagram" | "youtube"} />
+                {social.icon === "zalo" ? (
+                  <span className="text-[11px] font-bold tracking-tight">Zalo</span>
+                ) : (
+                  <Icon name={social.icon} />
+                )}
               </a>
             ))}
           </div>
           <div className="mt-6 rounded-lg bg-white/5 p-4 text-sm text-footer-muted">
             <strong className="block text-white">Thanh toán</strong>
-            <span className="mt-2 block">COD · Chuyển khoản ngân hàng</span>
+            <span className="mt-2 block">
+              COD · Chuyển khoản ngân hàng (quét mã VietQR)
+            </span>
           </div>
         </div>
       </div>

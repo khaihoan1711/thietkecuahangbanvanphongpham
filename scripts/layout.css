@@ -111,8 +111,8 @@ header {
   color: var(--primary);
   margin-top: 4px;
 }
-/* Logo KHS đặt bên trái tên cửa hàng ở đầu trang */
-.brand {
+/* Logo KHS đặt bên trái tên cửa hàng ở đầu trang (khác .brand là tên hãng trên thẻ sản phẩm) */
+.shop-brand {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -510,8 +510,53 @@ footer {
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
   gap: 40px;
+}
+/* Danh sách liên kết trong chân trang */
+.footer-links a {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffffffbb;
+}
+.footer-links a:hover {
+  color: white;
+}
+/* Nút Facebook, Zalo, Gmail */
+.socials {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  color: white;
+  font-size: 11px;
+}
+.socials a:hover {
+  background: #ffffff1a;
+}
+.pay-box {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #ffffff0d;
+}
+.pay-box strong {
+  display: block;
+  margin-bottom: 4px;
+  color: white;
+}
+@media (max-width: 1000px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 footer p {
   color: #ffffffbb;
@@ -675,7 +720,7 @@ dialog::backdrop {
   .logo {
     font-size: 21px;
   }
-  .brand {
+  .shop-brand {
     gap: 10px;
   }
   .brand-mark {

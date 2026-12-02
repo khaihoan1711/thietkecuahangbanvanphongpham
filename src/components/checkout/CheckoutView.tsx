@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import AddressFields from "@/components/account/AddressForm";
 import BankTransferQR from "@/components/checkout/BankTransferQR";
+import Field from "@/components/ui/Field";
 import { btnBase, btnPrimary } from "@/components/ui/buttons";
 import { useAuth } from "@/context/AuthContext";
 import { ADMIN_CANNOT_BUY, useCart } from "@/context/CartContext";
@@ -10,101 +12,61 @@ import { useCatalog } from "@/context/CatalogContext";
 import { useOrders } from "@/context/OrderContext";
 import { useToast } from "@/context/ToastContext";
 import { calculateTotals } from "@/data/cart";
+import { isProvince } from "@/data/provinces";
+import {
+  ADDRESS_FIELDS,
+  formatAddress,
+  toShipping,
+  validateAddress,
+  type AddressErrors,
+  type AddressForm,
+} from "@/lib/address";
 import { formatVND } from "@/lib/format";
 import { cartKey } from "@/lib/product-options";
 import { getCartLines, toOrderItems } from "@/lib/cart-lines";
 import { isValidEmail } from "@/lib/validation";
 import type { Order } from "@/types/store";
 
-type FormValues = {
-  fullName: string;
-  phone: string;
-  email: string;
-  province: string;
-  district: string;
-  ward: string;
-  address: string;
-  note: string;
-};
+type Errors = AddressErrors & { email?: string };
 
-type Errors = Partial<Record<keyof FormValues, string>>;
-
-const emptyForm: FormValues = {
+const emptyAddress: AddressForm = {
   fullName: "",
   phone: "",
-  email: "",
   province: "",
-  district: "",
   ward: "",
   address: "",
-  note: "",
 };
-
-// Checked in this order, so the first error is also the first field on the page
-const requiredMessages: [keyof FormValues, string][] = [
-  ["fullName", "Vui lòng nhập họ và tên"],
-  ["phone", "Vui lòng nhập số điện thoại"],
-  ["email", "Vui lòng nhập email"],
-  ["province", "Vui lòng nhập tỉnh / thành phố"],
-  ["district", "Vui lòng nhập quận / huyện"],
-  ["ward", "Vui lòng nhập phường / xã"],
-  ["address", "Vui lòng nhập địa chỉ cụ thể"],
-];
-
-function validate(values: FormValues): Errors {
-  const errors: Errors = {};
-
-  for (const [field, message] of requiredMessages) {
-    if (values[field].trim() === "") errors[field] = message;
-  }
-
-  // Vietnamese phone: 10 digits starting with 0 (or +84 followed by 9 digits)
-  const phone = values.phone.replace(/[\s.-]/g, "");
-  if (!errors.phone && !/^(0|\+84)\d{9}$/.test(phone)) {
-    errors.phone = "Số điện thoại không hợp lệ (ví dụ: 0901234567)";
-  }
-
-  if (!errors.email && !isValidEmail(values.email)) {
-    errors.email = "Email phải là địa chỉ Gmail (ví dụ: ten@gmail.com)";
-  }
-
-  return errors;
-}
-
-const fieldStyle =
-  "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#7A7F7B] focus:outline-none focus:ring-[3px]";
-const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
 
 // The cart only stores ids and quantities; the products come from the shared catalog.
 export default function CheckoutView() {
   const { items, isReady, clearCart } = useCart();
   const { products } = useCatalog();
-  const { currentUser, isAdmin } = useAuth();
+  const { currentUser, isAdmin, saveAddress } = useAuth();
   const { placeOrder } = useOrders();
   const { showToast } = useToast();
-  const [values, setValues] = useState<FormValues>(emptyForm);
+  // Địa chỉ nhập tay: khách chưa đăng nhập, hoặc đã đăng nhập nhưng sổ địa chỉ còn trống
+  const [form, setForm] = useState<AddressForm>(emptyAddress);
+  const [email, setEmail] = useState("");
+  const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  // Địa chỉ được chọn trong sổ địa chỉ (null: địa chỉ mặc định)
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [payment, setPayment] = useState<"cod" | "bank">("cod");
   // Đơn hàng vừa đặt (sau khi đặt, giỏ hàng được làm trống)
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
 
-  // Người dùng đã đăng nhập thì điền sẵn thông tin giao hàng đã lưu trong tài khoản.
+  // Người dùng đã đăng nhập: điền sẵn họ tên, số điện thoại và email của tài khoản.
   useEffect(() => {
     if (!currentUser) {
       return;
     }
 
-    setValues((current) => ({
+    setForm((current) => ({
       ...current,
       fullName: current.fullName || currentUser.fullName,
       phone: current.phone || currentUser.phone,
-      email: current.email || currentUser.email,
-      province: current.province || currentUser.address?.province || "",
-      district: current.district || currentUser.address?.district || "",
-      ward: current.ward || currentUser.address?.ward || "",
-      address: current.address || currentUser.address?.address || "",
     }));
+    setEmail((current) => current || currentUser.email);
   }, [currentUser?.id]);
 
   // Wait for localStorage, otherwise the empty message would flash on every page load
@@ -195,38 +157,81 @@ export default function CheckoutView() {
     lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0),
   );
 
-  function handleChange(field: keyof FormValues, value: string) {
-    setValues({ ...values, [field]: value });
-    // Remove the error of this field as soon as the user edits it
+  // Sổ địa chỉ của tài khoản. Địa chỉ có tỉnh cũ (trước sáp nhập) phải sửa lại mới chọn được.
+  const savedAddresses = currentUser?.addresses ?? [];
+  const usableAddresses = savedAddresses.filter((item) => isProvince(item.province));
+  const useSavedAddress = Boolean(currentUser) && savedAddresses.length > 0;
+  const chosenAddress =
+    usableAddresses.find((item) => item.id === selectedId) ?? usableAddresses[0];
+
+  function handleAddressChange(field: keyof AddressForm, value: string) {
+    setForm({ ...form, [field]: value });
+    // Bỏ lỗi của ô ngay khi khách sửa ô đó
     if (errors[field]) setErrors({ ...errors, [field]: undefined });
   }
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const newErrors = validate(values);
-    setErrors(newErrors);
 
-    const firstInvalid = requiredMessages.find(([field]) => newErrors[field]);
-    if (firstInvalid) {
-      document.getElementById(firstInvalid[0])?.focus();
-      return;
+    let customer: Order["customer"];
+    let shippingAddress: Order["shipping"];
+
+    if (useSavedAddress) {
+      if (!chosenAddress) {
+        showToast("Vui lòng cập nhật lại tỉnh / thành phố trong sổ địa chỉ.", "error");
+        return;
+      }
+
+      customer = {
+        fullName: chosenAddress.fullName,
+        phone: chosenAddress.phone,
+        email: currentUser!.email,
+      };
+      shippingAddress = toShipping(chosenAddress);
+    } else {
+      const newErrors: Errors = validateAddress(form);
+
+      // Khách đã đăng nhập dùng email của tài khoản, khách vãng lai phải nhập email.
+      if (!currentUser) {
+        if (!email.trim()) newErrors.email = "Vui lòng nhập email";
+        else if (!isValidEmail(email))
+          newErrors.email = "Email phải là địa chỉ Gmail (ví dụ: ten@gmail.com)";
+      }
+
+      setErrors(newErrors);
+
+      const firstInvalid = [...ADDRESS_FIELDS, "email" as const].find(
+        (field) => newErrors[field],
+      );
+
+      if (firstInvalid) {
+        document.getElementById(`checkout-${firstInvalid}`)?.focus();
+        return;
+      }
+
+      customer = {
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        email: (currentUser?.email ?? email).trim().toLowerCase(),
+      };
+      shippingAddress = {
+        province: form.province,
+        ward: form.ward.trim(),
+        address: form.address.trim(),
+      };
+
+      // Khách đã đăng nhập nhưng sổ địa chỉ trống: lưu địa chỉ này làm địa chỉ đầu tiên.
+      if (currentUser) {
+        saveAddress(form);
+      }
     }
 
     // Tạo đơn hàng (lưu trong LocalStorage) rồi làm trống giỏ hàng.
     const order = placeOrder({
       userId: currentUser?.id ?? null,
-      customer: {
-        fullName: values.fullName.trim(),
-        phone: values.phone.trim(),
-        email: values.email.trim().toLowerCase(),
-      },
-      shipping: {
-        province: values.province.trim(),
-        district: values.district.trim(),
-        ward: values.ward.trim(),
-        address: values.address.trim(),
-      },
-      note: values.note.trim(),
+      customer,
+      shipping: shippingAddress,
+      note: note.trim(),
       payment,
       items: toOrderItems(lines),
       subtotal,
@@ -238,43 +243,6 @@ export default function CheckoutView() {
     clearCart();
     setPlacedOrder(order);
     showToast(`Đặt hàng thành công. Mã đơn: ${order.id}`);
-  }
-
-  // One labelled text field with its error message
-  function renderField(
-    field: keyof FormValues,
-    label: string,
-    options: { type?: string; autoComplete?: string } = {},
-  ) {
-    const error = errors[field];
-    return (
-      <div>
-        <label
-          htmlFor={field}
-          className="mb-2 block font-medium text-ink"
-        >
-          {label}
-        </label>
-        <input
-          id={field}
-          type={options.type ?? "text"}
-          autoComplete={options.autoComplete}
-          value={values[field]}
-          onChange={(event) => handleChange(field, event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${field}-error` : undefined}
-          className={`${fieldStyle} ${error ? fieldBad : fieldOk}`}
-        />
-        {error && (
-          <p
-            id={`${field}-error`}
-            className="mt-1.5 text-sm text-sale"
-          >
-            {error}
-          </p>
-        )}
-      </div>
-    );
   }
 
   const paymentOptions = [
@@ -299,43 +267,116 @@ export default function CheckoutView() {
           aria-labelledby="shipping-title"
           className="rounded-xl border border-line bg-white p-6"
         >
-          <h2
-            id="shipping-title"
-            className="font-display text-2xl font-semibold text-ink"
-          >
-            Thông tin giao hàng
-          </h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            {renderField("fullName", "Họ và tên", { autoComplete: "name" })}
-            {renderField("phone", "Số điện thoại", {
-              type: "tel",
-              autoComplete: "tel",
-            })}
-            <div className="sm:col-span-2">
-              {renderField("email", "Email", { type: "email", autoComplete: "email" })}
-            </div>
-            {renderField("province", "Tỉnh / Thành phố")}
-            {renderField("district", "Quận / Huyện")}
-            {renderField("ward", "Phường / Xã")}
-            {renderField("address", "Địa chỉ cụ thể", {
-              autoComplete: "street-address",
-            })}
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="note"
-                className="mb-2 block font-medium text-ink"
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2
+              id="shipping-title"
+              className="font-display text-2xl font-semibold text-ink"
+            >
+              Thông tin giao hàng
+            </h2>
+            {useSavedAddress && (
+              <Link
+                href="/tai-khoan?tab=address"
+                className="text-sm font-semibold text-primary hover:underline"
               >
-                Ghi chú đơn hàng{" "}
-                <span className="font-normal text-ink-muted">(không bắt buộc)</span>
-              </label>
-              <textarea
-                id="note"
-                rows={3}
-                value={values.note}
-                onChange={(event) => handleChange("note", event.target.value)}
-                className="w-full rounded-lg border border-line bg-white px-4 py-3 text-ink transition-colors duration-200 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft"
+                Quản lý sổ địa chỉ
+              </Link>
+            )}
+          </div>
+
+          {useSavedAddress ? (
+            <fieldset className="mt-5">
+              <legend className="mb-3 text-ink-muted">
+                Chọn địa chỉ nhận hàng. Muốn đổi thông tin, hãy sửa trong sổ địa chỉ.
+              </legend>
+              <div className="space-y-3">
+                {savedAddresses.map((item) => {
+                  const usable = isProvince(item.province);
+                  const checked = usable && item.id === chosenAddress?.id;
+
+                  return (
+                    <label
+                      key={item.id}
+                      className={`flex gap-3 rounded-xl border p-4 ${
+                        checked ? "border-primary bg-primary-soft/40" : "border-line"
+                      } ${usable ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
+                    >
+                      <input
+                        type="radio"
+                        name="shipping-address"
+                        value={item.id}
+                        checked={checked}
+                        disabled={!usable}
+                        onChange={() => setSelectedId(item.id)}
+                        className="mt-1 h-5 w-5 shrink-0 accent-primary"
+                      />
+                      <span className="min-w-0">
+                        <span className="font-semibold text-ink">{item.fullName}</span>
+                        <span className="text-ink-muted"> · {item.phone}</span>
+                        <span className="mt-1 block text-sm text-ink">
+                          {formatAddress(item)}
+                        </span>
+                        {!usable && (
+                          <span className="mt-1 block text-sm font-semibold text-sale">
+                            Tỉnh / thành phố cũ: cần sửa trong sổ địa chỉ trước khi
+                            dùng.
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-sm text-ink-muted">
+                Email nhận thông báo: <strong>{currentUser?.email}</strong>
+              </p>
+            </fieldset>
+          ) : (
+            <div className="mt-6 space-y-5">
+              {currentUser && (
+                <p className="rounded-lg bg-primary-soft px-4 py-3 text-sm text-primary">
+                  Bạn chưa có địa chỉ trong sổ địa chỉ. Địa chỉ nhập dưới đây sẽ được
+                  lưu lại cho lần mua sau.
+                </p>
+              )}
+              <AddressFields
+                idPrefix="checkout"
+                values={form}
+                errors={errors}
+                onChange={handleAddressChange}
               />
+              {!currentUser && (
+                <Field
+                  id="checkout-email"
+                  label="Email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  error={errors.email}
+                  onChange={(value) => {
+                    setEmail(value);
+                    if (errors.email) setErrors({ ...errors, email: undefined });
+                  }}
+                />
+              )}
             </div>
+          )}
+
+          <div className="mt-5">
+            <label
+              htmlFor="note"
+              className="mb-2 block font-medium text-ink"
+            >
+              Ghi chú đơn hàng{" "}
+              <span className="font-normal text-ink-muted">(không bắt buộc)</span>
+            </label>
+            <textarea
+              id="note"
+              rows={3}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              className="w-full rounded-lg border border-line bg-white px-4 py-3 text-ink transition-colors duration-200 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary-soft"
+            />
           </div>
         </section>
 

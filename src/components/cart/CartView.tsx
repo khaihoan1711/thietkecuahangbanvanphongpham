@@ -9,6 +9,8 @@ import { useCatalog } from "@/context/CatalogContext";
 import { useOrders } from "@/context/OrderContext";
 import { useToast } from "@/context/ToastContext";
 import { calculateTotals } from "@/data/cart";
+import { isProvince } from "@/data/provinces";
+import { toShipping } from "@/lib/address";
 import { formatVND } from "@/lib/format";
 import { cartKey } from "@/lib/product-options";
 import { getCartLines, toOrderItems, type CartLine } from "@/lib/cart-lines";
@@ -163,9 +165,12 @@ export default function CartView() {
       return;
     }
 
-    if (!currentUser.address) {
+    // Đặt hàng nhanh giao tới địa chỉ mặc định (địa chỉ đầu tiên trong sổ địa chỉ).
+    const address = currentUser.addresses?.[0];
+
+    if (!address || !isProvince(address.province)) {
       showToast(
-        "Bạn chưa có địa chỉ giao hàng. Vui lòng nhập ở bước thanh toán.",
+        "Vui lòng chọn hoặc cập nhật địa chỉ giao hàng ở bước thanh toán.",
         "error",
       );
       router.push("/thanh-toan");
@@ -175,11 +180,11 @@ export default function CartView() {
     const order = placeOrder({
       userId: currentUser.id,
       customer: {
-        fullName: currentUser.fullName,
-        phone: currentUser.phone,
+        fullName: address.fullName,
+        phone: address.phone,
         email: currentUser.email,
       },
-      shipping: currentUser.address,
+      shipping: toShipping(address),
       note: "",
       payment: "cod",
       items: toOrderItems(lines),

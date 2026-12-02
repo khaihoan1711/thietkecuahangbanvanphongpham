@@ -130,8 +130,8 @@ header {
   color: var(--primary);
   margin-top: 4px;
 }
-/* Logo KHS đặt bên trái tên cửa hàng ở đầu trang */
-.brand {
+/* Logo KHS đặt bên trái tên cửa hàng ở đầu trang (khác .brand là tên hãng trên thẻ sản phẩm) */
+.shop-brand {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -529,8 +529,53 @@ footer {
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
   gap: 40px;
+}
+/* Danh sách liên kết trong chân trang */
+.footer-links a {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffffffbb;
+}
+.footer-links a:hover {
+  color: white;
+}
+/* Nút Facebook, Zalo, Gmail */
+.socials {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  color: white;
+  font-size: 11px;
+}
+.socials a:hover {
+  background: #ffffff1a;
+}
+.pay-box {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #ffffff0d;
+}
+.pay-box strong {
+  display: block;
+  margin-bottom: 4px;
+  color: white;
+}
+@media (max-width: 1000px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 footer p {
   color: #ffffffbb;
@@ -694,7 +739,7 @@ dialog::backdrop {
   .logo {
     font-size: 21px;
   }
-  .brand {
+  .shop-brand {
     gap: 10px;
   }
   .brand-mark {
@@ -1770,6 +1815,119 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
 }
 .fav-count {
   background: #ef4444;
+}
+/* ---------- Sổ địa chỉ và chọn địa chỉ khi thanh toán ---------- */
+.address-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.address-head h2 {
+  margin: 0;
+}
+.address-head a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.address-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.address-card {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.address-card.default {
+  border-color: var(--primary);
+  background: #e6f2ff66;
+}
+.address-card p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.address-badge {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--primary);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+.address-warning {
+  display: block;
+  margin-top: 4px;
+  color: #c2410c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.danger-text {
+  color: #b91c1c;
+}
+.address-empty {
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.address-form {
+  margin-top: 16px;
+}
+.address-options {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.address-option {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.address-option:has(input:checked) {
+  border-color: var(--primary);
+  background: #e6f2ff66;
+}
+.address-option.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.address-option input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.address-line {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.address-note {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e6f2ff;
+  color: var(--primary);
+  font-size: 14px;
+}
+.pre-line {
+  white-space: pre-line;
 }
 
 /* ============================================================
@@ -3186,7 +3344,7 @@ body.is-admin {
       <div class="wrap head">
         <a
           href="#"
-          class="logo brand"
+          class="logo shop-brand"
           aria-label="KhaiHoanShop — Trang chủ"
         >
           <img
@@ -3648,39 +3806,99 @@ body.is-admin {
               Đồ dùng học tập, văn phòng phẩm và họa phẩm cho những ý tưởng mỗi ngày.
               Tìm nhanh, chọn dễ cùng KhaiHoanShop.
             </p>
+            <p class="contact-list">
+              ☎ 0365392002
+              <br />
+              ◷ 08:00 - 21:00, Thứ 2 - Chủ nhật
+            </p>
           </div>
           <div>
-            <strong>Liên hệ cửa hàng</strong>
-            <p class="contact-list">
-              0365392002
-              <br />
-              <a
-                href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=khaihoanhuetran@gmail.com"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                khaihoanhuetran@gmail.com
-              </a>
-              <br />
+            <strong>Danh mục sản phẩm</strong>
+            <p class="footer-links">
+              <a href="#danh-muc/but">Bút viết</a>
+              <a href="#danh-muc/vo-so">Vở &amp; Sổ</a>
+              <a href="#danh-muc/giay">Giấy văn phòng</a>
+              <a href="#danh-muc/dung-cu">Dụng cụ</a>
+              <a href="#danh-muc/hoa-pham">Họa phẩm</a>
+              <a href="#danh-muc/balo">Balo &amp; Hộp bút</a>
+            </p>
+          </div>
+          <div>
+            <strong>Mua sắm &amp; tài khoản</strong>
+            <p class="footer-links">
+              <a href="#tat-ca">Tất cả sản phẩm</a>
+              <a href="#yeu-thich">Sản phẩm yêu thích</a>
+              <a href="#tai-khoan/orders">Đơn hàng của tôi</a>
+              <a href="#tai-khoan">Tài khoản của tôi</a>
+            </p>
+          </div>
+          <div>
+            <strong>Kết nối với chúng tôi</strong>
+            <div class="socials">
               <a
                 href="https://www.facebook.com/khai.hoan.05"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Facebook KhaiHoanShop"
+                title="Facebook KhaiHoanShop"
               >
-                Facebook KhaiHoanShop
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"
+                  />
+                </svg>
               </a>
-              <br />
-              08:00 - 21:00, Thứ 2 - Chủ nhật
-            </p>
-          </div>
-          <div>
-            <strong>Mua sắm cùng KhaiHoanShop</strong>
-            <p>
-              <a href="#danh-muc">Danh mục sản phẩm</a>
-              <br />
-              <a href="#ban-chay">Sản phẩm bán chạy</a>
-              <br />
-              <a href="#khuyen-mai">Ưu đãi hiện có</a>
+              <a
+                href="https://zalo.me/0365392002"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Nhắn Zalo 0365392002"
+                title="Nhắn Zalo 0365392002"
+              >
+                <b>Zalo</b>
+              </a>
+              <a
+                href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=khaihoanhuetran@gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Gửi email tới khaihoanhuetran@gmail.com"
+                title="Gửi email tới khaihoanhuetran@gmail.com"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect
+                    width="20"
+                    height="16"
+                    x="2"
+                    y="4"
+                    rx="2"
+                  />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </a>
+            </div>
+            <p class="pay-box">
+              <strong>Thanh toán</strong>
+              COD · Chuyển khoản ngân hàng (quét mã VietQR)
             </p>
           </div>
         </div>
@@ -7983,6 +8201,99 @@ function imageSrc(path) {
   return productImages[movedImages[path] || path] || path;
 }
 
+// ---------- Địa chỉ giao hàng ----------
+// Bản chép tay của src/data/provinces.ts và src/lib/address.ts.
+
+// 34 tỉnh, thành phố của Việt Nam từ ngày 1/7/2025 (Nghị quyết 202/2025/QH15).
+// Từ ngày này không còn cấp quận/huyện: địa chỉ gồm tỉnh/thành → phường/xã → số nhà, đường.
+const PROVINCES = [
+  "An Giang",
+  "Bắc Ninh",
+  "Cà Mau",
+  "Cao Bằng",
+  "Cần Thơ",
+  "Đà Nẵng",
+  "Đắk Lắk",
+  "Điện Biên",
+  "Đồng Nai",
+  "Đồng Tháp",
+  "Gia Lai",
+  "Hà Nội",
+  "Hà Tĩnh",
+  "Hải Phòng",
+  "Huế",
+  "Hưng Yên",
+  "Khánh Hòa",
+  "Lai Châu",
+  "Lạng Sơn",
+  "Lào Cai",
+  "Lâm Đồng",
+  "Nghệ An",
+  "Ninh Bình",
+  "Phú Thọ",
+  "Quảng Ngãi",
+  "Quảng Ninh",
+  "Quảng Trị",
+  "Sơn La",
+  "Tây Ninh",
+  "Thái Nguyên",
+  "Thanh Hóa",
+  "TP. Hồ Chí Minh",
+  "Tuyên Quang",
+  "Vĩnh Long",
+];
+
+// Tên cũ hay gặp trong dữ liệu đã lưu → tên hiện nay.
+const RENAMED_PROVINCES = {
+  "Thừa Thiên Huế": "Huế",
+  "Hồ Chí Minh": "TP. Hồ Chí Minh",
+  "Thành phố Hồ Chí Minh": "TP. Hồ Chí Minh",
+  "TP Hồ Chí Minh": "TP. Hồ Chí Minh",
+  "TP.HCM": "TP. Hồ Chí Minh",
+};
+
+function normalizeProvince(name) {
+  const trimmed = String(name || "").trim();
+
+  return RENAMED_PROVINCES[trimmed] || trimmed;
+}
+
+function isProvince(name) {
+  return PROVINCES.includes(name);
+}
+
+// Mỗi tài khoản lưu tối đa 3 địa chỉ giao hàng, địa chỉ đầu tiên là mặc định.
+const MAX_ADDRESSES = 3;
+
+// "12 Lê Lợi, Phường Thuận Hóa, Huế" (quận/huyện chỉ có ở dữ liệu cũ).
+function formatAddress(address) {
+  return [address.address, address.ward, address.district, address.province]
+    .filter(Boolean)
+    .join(", ");
+}
+
+// Phần địa chỉ lưu vào đơn hàng (không gồm mã, người nhận).
+function toShipping(address) {
+  return { province: address.province, ward: address.ward, address: address.address };
+}
+
+// Kiểm tra các ô của một địa chỉ có người nhận. Trả về { tên ô: thông báo lỗi }.
+function validateAddressValues(values) {
+  const errors = {};
+
+  if (!String(values.fullName || "").trim())
+    errors.fullName = "Vui lòng nhập họ tên người nhận";
+  if (!String(values.phone || "").trim()) errors.phone = "Vui lòng nhập số điện thoại";
+  else if (!isValidPhone(values.phone))
+    errors.phone = "Số điện thoại không hợp lệ (ví dụ: 0901234567)";
+  if (!isProvince(values.province)) errors.province = "Vui lòng chọn tỉnh / thành phố";
+  if (!String(values.ward || "").trim()) errors.ward = "Vui lòng nhập phường / xã";
+  if (!String(values.address || "").trim())
+    errors.address = "Vui lòng nhập số nhà, tên đường";
+
+  return errors;
+}
+
 // ---------- Dữ liệu mẫu ----------
 
 const seedCategories = [
@@ -8028,12 +8339,24 @@ const seedUsers = [
     role: "user",
     isLocked: false,
     createdAt: "2026-05-20T09:15:00.000Z",
-    address: {
-      province: "Thừa Thiên Huế",
-      district: "Thành phố Huế",
-      ward: "Phường Vĩnh Ninh",
-      address: "12 Lê Lợi",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Nguyễn Văn A",
+        phone: "0901234567",
+        province: "Huế",
+        ward: "Phường Thuận Hóa",
+        address: "12 Lê Lợi",
+      },
+      {
+        id: "dc-2",
+        fullName: "Nguyễn Văn A",
+        phone: "0901234567",
+        province: "Đà Nẵng",
+        ward: "Phường Hải Châu",
+        address: "20 Bạch Đằng",
+      },
+    ],
   },
   {
     id: "u-tranthib",
@@ -8044,12 +8367,16 @@ const seedUsers = [
     role: "user",
     isLocked: false,
     createdAt: "2026-06-02T10:30:00.000Z",
-    address: {
-      province: "Đà Nẵng",
-      district: "Quận Hải Châu",
-      ward: "Phường Thạch Thang",
-      address: "45 Trần Phú",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Trần Thị B",
+        phone: "0912345678",
+        province: "Đà Nẵng",
+        ward: "Phường Hải Châu",
+        address: "45 Trần Phú",
+      },
+    ],
   },
   {
     id: "u-lethic",
@@ -8060,12 +8387,16 @@ const seedUsers = [
     role: "user",
     isLocked: false,
     createdAt: "2026-07-18T14:00:00.000Z",
-    address: {
-      province: "Hà Nội",
-      district: "Quận Cầu Giấy",
-      ward: "Phường Dịch Vọng",
-      address: "8 Xuân Thủy",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Lê Thị C",
+        phone: "0987654321",
+        province: "Hà Nội",
+        ward: "Phường Cầu Giấy",
+        address: "8 Xuân Thủy",
+      },
+    ],
   },
   {
     id: "u-phamvand",
@@ -8101,7 +8432,7 @@ function seedOrder(id, userId, createdAt, status, lines) {
     id,
     userId,
     customer: { fullName: user.fullName, phone: user.phone, email: user.email },
-    shipping: { ...user.address },
+    shipping: toShipping(user.addresses[0]),
     note: "",
     payment: "cod",
     items,
@@ -8276,6 +8607,30 @@ try {
 }
 let categories = loadList(STORAGE_KEYS.categories, seedCategories);
 let users = loadList(STORAGE_KEYS.users, seedUsers);
+
+// Dữ liệu đã lưu từ trước chỉ có một địa chỉ (`address`): chuyển sang sổ địa chỉ.
+users = users.map((user) => {
+  if (user.addresses || !user.address) {
+    return user;
+  }
+
+  const { address: legacy, ...rest } = user;
+
+  return {
+    ...rest,
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: user.fullName,
+        phone: user.phone,
+        province: normalizeProvince(legacy.province),
+        district: legacy.district,
+        ward: legacy.ward,
+        address: legacy.address,
+      },
+    ],
+  };
+});
 let orders = loadList(STORAGE_KEYS.orders, seedOrders);
 
 // Trình duyệt đã lưu đơn hàng từ trước vẫn nhận thêm các đơn mẫu mới (theo mã đơn).
@@ -8510,8 +8865,63 @@ function updateProfile(input) {
   return { ok: true };
 }
 
-function updateAddress(address) {
-  patchCurrentUser({ address });
+// Sổ địa chỉ (tối đa 3): thêm mới khi không có `id`, sửa khi có `id`.
+function saveAddress(values, id) {
+  const user = currentUser();
+
+  if (!user) {
+    return { ok: false, message: "Bạn cần đăng nhập để thực hiện thao tác này." };
+  }
+
+  const list = user.addresses || [];
+
+  if (!id && list.length >= MAX_ADDRESSES) {
+    return {
+      ok: false,
+      message:
+        "Mỗi tài khoản chỉ lưu được " +
+        MAX_ADDRESSES +
+        " địa chỉ. Hãy sửa hoặc xóa bớt.",
+    };
+  }
+
+  const address = {
+    id: id || "dc-" + Date.now().toString(36),
+    fullName: values.fullName.trim(),
+    phone: values.phone.trim(),
+    province: values.province,
+    ward: values.ward.trim(),
+    address: values.address.trim(),
+  };
+
+  patchCurrentUser({
+    addresses: id
+      ? list.map((item) => (item.id === id ? address : item))
+      : [...list, address],
+  });
+
+  return { ok: true };
+}
+
+function deleteAddress(id) {
+  const user = currentUser();
+
+  if (user) {
+    patchCurrentUser({
+      addresses: (user.addresses || []).filter((item) => item.id !== id),
+    });
+  }
+}
+
+// Đưa địa chỉ lên đầu danh sách, trở thành địa chỉ mặc định.
+function setDefaultAddress(id) {
+  const user = currentUser();
+  const list = (user && user.addresses) || [];
+  const chosen = list.find((item) => item.id === id);
+
+  if (chosen) {
+    patchCurrentUser({ addresses: [chosen, ...list.filter((item) => item.id !== id)] });
+  }
 }
 
 function changePassword(currentPassword, newPassword) {
@@ -9596,42 +10006,8 @@ function accountPanelHtml(tab, user) {
     return ordersPanelHtml(user);
   }
 
-  const address = user.address || {};
-
   if (tab === "address") {
-    return /* HTML */ `
-      <form
-        class="stack-form"
-        data-form="address"
-        novalidate
-      >
-        <h2>Địa chỉ</h2>
-        <p class="muted">Địa chỉ nhận hàng mặc định của bạn.</p>
-        ${fieldHtml({
-          name: "province",
-          label: "Tỉnh / Thành phố",
-          value: address.province || "",
-        })}
-        ${fieldHtml({
-          name: "district",
-          label: "Quận / Huyện",
-          value: address.district || "",
-        })}
-        ${fieldHtml({ name: "ward", label: "Phường / Xã", value: address.ward || "" })}
-        ${fieldHtml({
-          name: "address",
-          label: "Địa chỉ cụ thể",
-          value: address.address || "",
-          autocomplete: "street-address",
-        })}
-        <button
-          class="btn"
-          type="submit"
-        >
-          Lưu địa chỉ
-        </button>
-      </form>
-    `;
+    return addressBookHtml(user);
   }
 
   if (tab === "password") {
@@ -9848,33 +10224,229 @@ formHandlers.profile = (form) => {
   toast("Đã lưu thông tin cá nhân.");
 };
 
-formHandlers.address = (form) => {
-  const values = readForm(form);
-  const errors = {};
-  const required = [
-    ["province", "Vui lòng nhập tỉnh / thành phố"],
-    ["district", "Vui lòng nhập quận / huyện"],
-    ["ward", "Vui lòng nhập phường / xã"],
-    ["address", "Vui lòng nhập địa chỉ cụ thể"],
-  ];
+// ---------- Sổ địa chỉ (tối đa 3 địa chỉ, địa chỉ đầu tiên là mặc định) ----------
 
-  for (const [name, message] of required) {
-    if (values[name].trim() === "") {
-      errors[name] = message;
-    }
+// Ô nhập đang mở: "new" (thêm mới), mã địa chỉ (đang sửa) hoặc null (đóng).
+let editingAddressId = null;
+
+// Các ô của một địa chỉ có người nhận. Dùng ở sổ địa chỉ và trang thanh toán.
+function addressFieldsHtml(values) {
+  return (
+    '<div class="form-grid">' +
+    fieldHtml({
+      name: "fullName",
+      label: "Họ tên người nhận",
+      value: values.fullName || "",
+      autocomplete: "name",
+    }) +
+    fieldHtml({
+      name: "phone",
+      label: "Số điện thoại",
+      type: "tel",
+      value: values.phone || "",
+      autocomplete: "tel",
+    }) +
+    selectHtml({
+      name: "province",
+      label: "Tỉnh / Thành phố",
+      value: isProvince(values.province) ? values.province : "",
+      options: [
+        { value: "", label: "— Chọn tỉnh / thành phố —" },
+        ...PROVINCES.map((name) => ({ value: name, label: name })),
+      ],
+    }) +
+    fieldHtml({
+      name: "ward",
+      label: "Phường / Xã",
+      value: values.ward || "",
+      placeholder: "Ví dụ: Phường Hải Châu",
+    }) +
+    fieldHtml({
+      name: "address",
+      label: "Số nhà, tên đường",
+      value: values.address || "",
+      placeholder: "Ví dụ: 45 Trần Phú",
+      autocomplete: "street-address",
+    }) +
+    "</div>"
+  );
+}
+
+function addressBookHtml(user) {
+  const list = user.addresses || [];
+  const isFull = list.length >= MAX_ADDRESSES;
+  const editing =
+    editingAddressId === "new"
+      ? { fullName: user.fullName, phone: user.phone }
+      : list.find((item) => item.id === editingAddressId);
+  const cards = list
+    .map(
+      (item, index) => /* HTML */ `
+        <li class="address-card ${index === 0 ? "default" : ""}">
+          <div>
+            <strong>${esc(item.fullName)}</strong>
+            <span class="muted">· ${esc(item.phone)}</span>
+            ${index === 0 ? '<span class="address-badge">Mặc định</span>' : ""}
+          </div>
+          <p>${esc(formatAddress(item))}</p>
+          ${isProvince(item.province)
+            ? ""
+            : '<p class="address-warning">Tỉnh / thành phố đã thay đổi sau sáp nhập: vui lòng bấm “Sửa” để chọn lại.</p>'}
+          <div class="address-actions">
+            <button
+              type="button"
+              class="btn light small"
+              data-action="address-edit"
+              data-id="${esc(item.id)}"
+            >
+              Sửa
+            </button>
+            ${index > 0
+              ? '<button type="button" class="btn light small" data-action="address-default" data-id="' +
+                esc(item.id) +
+                '">Đặt làm mặc định</button>'
+              : ""}
+            <button
+              type="button"
+              class="btn light small danger-text"
+              data-action="address-delete"
+              data-id="${esc(item.id)}"
+            >
+              Xóa
+            </button>
+          </div>
+        </li>
+      `,
+    )
+    .join("");
+  const formHtml = editing
+    ? /* HTML */ `
+        <form
+          class="stack-form panel address-form"
+          data-form="address"
+          novalidate
+        >
+          <h3>${editingAddressId === "new" ? "Thêm địa chỉ mới" : "Sửa địa chỉ"}</h3>
+          ${addressFieldsHtml(editing)}
+          <div class="buttons">
+            <button
+              class="btn"
+              type="submit"
+            >
+              ${editingAddressId === "new" ? "Lưu địa chỉ" : "Cập nhật địa chỉ"}
+            </button>
+            <button
+              type="button"
+              class="btn light"
+              data-action="address-cancel"
+            >
+              Hủy
+            </button>
+          </div>
+        </form>
+      `
+    : "";
+
+  return /* HTML */ `
+    <div class="address-book">
+      <div class="address-head">
+        <div>
+          <h2>Sổ địa chỉ</h2>
+          <p class="muted">
+            Lưu tối đa ${MAX_ADDRESSES} địa chỉ (${list.length}/${MAX_ADDRESSES}). Khi
+            thanh toán, bạn chọn một trong các địa chỉ này.
+          </p>
+        </div>
+        ${editing
+          ? ""
+          : '<button type="button" class="btn small" data-action="address-new"' +
+            (isFull ? " disabled" : "") +
+            ">+ Thêm địa chỉ</button>"}
+      </div>
+      ${list.length === 0 && !editing
+        ? '<p class="address-empty">Bạn chưa có địa chỉ giao hàng nào. Bấm “Thêm địa chỉ” để thêm.</p>'
+        : ""}
+      <ul class="address-list">
+        ${cards}
+      </ul>
+      ${formHtml}
+    </div>
+  `;
+}
+
+function refreshAddressBook() {
+  const panel = document.getElementById("account-panel");
+  const user = currentUser();
+
+  if (panel && user) {
+    panel.innerHTML = addressBookHtml(user);
   }
+}
 
-  if (showFormErrors(form, errors)) {
+actions["address-new"] = () => {
+  editingAddressId = "new";
+  refreshAddressBook();
+};
+
+actions["address-edit"] = (button) => {
+  editingAddressId = button.dataset.id;
+  refreshAddressBook();
+};
+
+actions["address-cancel"] = () => {
+  editingAddressId = null;
+  refreshAddressBook();
+};
+
+actions["address-default"] = (button) => {
+  setDefaultAddress(button.dataset.id);
+  refreshAddressBook();
+  toast("Đã đặt làm địa chỉ mặc định.");
+};
+
+actions["address-delete"] = (button) => {
+  const user = currentUser();
+  const item = ((user && user.addresses) || []).find(
+    (address) => address.id === button.dataset.id,
+  );
+
+  if (!item) {
     return;
   }
 
-  updateAddress({
-    province: values.province.trim(),
-    district: values.district.trim(),
-    ward: values.ward.trim(),
-    address: values.address.trim(),
+  confirmDialog({
+    title: "Xóa địa chỉ",
+    message:
+      'Xóa địa chỉ "' + formatAddress(item) + '"? Đơn hàng đã đặt không bị ảnh hưởng.',
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      deleteAddress(item.id);
+      if (editingAddressId === item.id) editingAddressId = null;
+      refreshAddressBook();
+      toast("Đã xóa địa chỉ.");
+    },
   });
-  toast("Đã lưu địa chỉ giao hàng.");
+};
+
+formHandlers.address = (form) => {
+  const values = readForm(form);
+
+  if (showFormErrors(form, validateAddressValues(values))) {
+    return;
+  }
+
+  const isNew = editingAddressId === "new";
+  const result = saveAddress(values, isNew ? undefined : editingAddressId);
+
+  if (!result.ok) {
+    toast(result.message, "error");
+    return;
+  }
+
+  editingAddressId = null;
+  refreshAddressBook();
+  toast(isNew ? "Đã thêm địa chỉ giao hàng." : "Đã cập nhật địa chỉ.");
 };
 
 formHandlers.password = (form) => {
@@ -9974,16 +10546,6 @@ function bankQrHtml(amount, orderId) {
   `;
 }
 
-const checkoutFields = [
-  ["fullName", "Họ và tên", "Vui lòng nhập họ và tên"],
-  ["phone", "Số điện thoại", "Vui lòng nhập số điện thoại"],
-  ["email", "Email", "Vui lòng nhập email"],
-  ["province", "Tỉnh / Thành phố", "Vui lòng nhập tỉnh / thành phố"],
-  ["district", "Quận / Huyện", "Vui lòng nhập quận / huyện"],
-  ["ward", "Phường / Xã", "Vui lòng nhập phường / xã"],
-  ["address", "Địa chỉ cụ thể", "Vui lòng nhập địa chỉ cụ thể"],
-];
-
 function renderCheckoutPage() {
   const lines = cartLines();
 
@@ -10065,26 +10627,81 @@ function renderCheckoutPage() {
     return;
   }
 
-  // Người đã đăng nhập thì điền sẵn thông tin giao hàng từ tài khoản.
+  // Khách đã đăng nhập và có sổ địa chỉ: chỉ chọn một địa chỉ (không sửa tại đây).
+  // Khách vãng lai, hoặc đã đăng nhập nhưng sổ địa chỉ trống: nhập địa chỉ.
   const user = currentUser();
-  const address = (user && user.address) || {};
-  const prefill = {
-    fullName: user ? user.fullName : "",
-    phone: user ? user.phone : "",
-    email: user ? user.email : "",
-    province: address.province || "",
-    district: address.district || "",
-    ward: address.ward || "",
-    address: address.address || "",
-  };
+  const savedAddresses = (user && user.addresses) || [];
   const totals = calculateTotals(lines);
-  const fieldsHtml = checkoutFields
-    .map(([name, label]) => {
-      const type = name === "email" ? "email" : name === "phone" ? "tel" : "text";
+  let shippingHtml;
 
-      return fieldHtml({ name, label, type, value: prefill[name] });
-    })
-    .join("");
+  if (user && savedAddresses.length > 0) {
+    const firstUsable = savedAddresses.find((item) => isProvince(item.province));
+    const options = savedAddresses
+      .map((item) => {
+        const usable = isProvince(item.province);
+        const checked = firstUsable && item.id === firstUsable.id;
+
+        return /* HTML */ `
+          <label class="address-option ${usable ? "" : "disabled"}">
+            <input
+              type="radio"
+              name="shippingAddress"
+              value="${esc(item.id)}"
+              ${checked ? "checked" : ""}
+              ${usable ? "" : "disabled"}
+            />
+            <span>
+              <strong>${esc(item.fullName)}</strong>
+              <span class="muted">· ${esc(item.phone)}</span>
+              <span class="address-line">${esc(formatAddress(item))}</span>
+              ${usable
+                ? ""
+                : '<span class="address-warning">Tỉnh / thành phố cũ: cần sửa trong sổ địa chỉ trước khi dùng.</span>'}
+            </span>
+          </label>
+        `;
+      })
+      .join("");
+
+    shippingHtml = /* HTML */ `
+      <div class="address-head">
+        <h2>Thông tin giao hàng</h2>
+        <a href="#tai-khoan/address">Quản lý sổ địa chỉ</a>
+      </div>
+      <p class="muted">
+        Chọn địa chỉ nhận hàng. Muốn đổi thông tin, hãy sửa trong sổ địa chỉ.
+      </p>
+      <div class="address-options">${options}</div>
+      <p
+        class="field-error"
+        data-error-for="shippingAddress"
+      ></p>
+      <p class="muted">
+        Email nhận thông báo:
+        <strong>${esc(user.email)}</strong>
+      </p>
+    `;
+  } else {
+    shippingHtml = /* HTML */ `
+      <h2>Thông tin giao hàng</h2>
+      ${user
+        ? '<p class="address-note">Bạn chưa có địa chỉ trong sổ địa chỉ. Địa chỉ nhập dưới đây sẽ được lưu lại cho lần mua sau.</p>'
+        : ""}
+      ${addressFieldsHtml({
+        fullName: user ? user.fullName : "",
+        phone: user ? user.phone : "",
+      })}
+      ${user
+        ? ""
+        : fieldHtml({
+            name: "email",
+            label: "Email",
+            type: "email",
+            autocomplete: "email",
+          })}
+    `;
+  }
+
   const summaryItems = lines
     .map(
       (line) => /* HTML */ `
@@ -10110,14 +10727,11 @@ function renderCheckoutPage() {
         >
           <div class="checkout-main">
             <section class="panel">
-              <h2>Thông tin giao hàng</h2>
-              <div class="form-grid">
-                ${fieldsHtml}
-                ${textareaHtml({
-                  name: "note",
-                  label: "Ghi chú đơn hàng (không bắt buộc)",
-                })}
-              </div>
+              ${shippingHtml}
+              ${textareaHtml({
+                name: "note",
+                label: "Ghi chú đơn hàng (không bắt buộc)",
+              })}
             </section>
             <fieldset class="panel">
               <legend>Phương thức thanh toán</legend>
@@ -10200,50 +10814,70 @@ formHandlers.checkout = (form) => {
   }
 
   const values = readForm(form);
-  const errors = {};
-
-  for (const [name, , message] of checkoutFields) {
-    if (values[name].trim() === "") {
-      errors[name] = message;
-    }
-  }
-
-  if (!errors.phone && !isValidPhone(values.phone)) {
-    errors.phone = "Số điện thoại không hợp lệ (ví dụ: 0901234567)";
-  }
-
-  if (!errors.email && !isValidEmail(values.email)) {
-    errors.email = "Email phải là địa chỉ Gmail (ví dụ: ten@gmail.com)";
-  }
-
+  const user = currentUser();
+  const savedAddresses = (user && user.addresses) || [];
   const errorLine = form.querySelector("[data-form-error]");
+  let customer;
+  let shipping;
 
-  if (showFormErrors(form, errors)) {
-    errorLine.textContent = "Vui lòng kiểm tra lại các thông tin được đánh dấu.";
+  if (user && savedAddresses.length > 0) {
+    const chosen = savedAddresses.find(
+      (item) => item.id === values.shippingAddress && isProvince(item.province),
+    );
 
-    return;
+    if (!chosen) {
+      showFormErrors(form, {
+        shippingAddress:
+          "Vui lòng chọn địa chỉ giao hàng (hoặc cập nhật lại trong sổ địa chỉ).",
+      });
+      errorLine.textContent = "Vui lòng chọn địa chỉ giao hàng.";
+      return;
+    }
+
+    customer = { fullName: chosen.fullName, phone: chosen.phone, email: user.email };
+    shipping = toShipping(chosen);
+  } else {
+    const errors = validateAddressValues(values);
+
+    // Khách đã đăng nhập dùng email của tài khoản, khách vãng lai phải nhập email.
+    if (!user) {
+      if (!String(values.email || "").trim()) errors.email = "Vui lòng nhập email";
+      else if (!isValidEmail(values.email))
+        errors.email = "Email phải là địa chỉ Gmail (ví dụ: ten@gmail.com)";
+    }
+
+    if (showFormErrors(form, errors)) {
+      errorLine.textContent = "Vui lòng kiểm tra lại các thông tin được đánh dấu.";
+      return;
+    }
+
+    customer = {
+      fullName: values.fullName.trim(),
+      phone: values.phone.trim(),
+      email: normalizeEmail(user ? user.email : values.email),
+    };
+    shipping = {
+      province: values.province,
+      ward: values.ward.trim(),
+      address: values.address.trim(),
+    };
+
+    // Khách đã đăng nhập nhưng sổ địa chỉ trống: lưu địa chỉ này làm địa chỉ đầu tiên.
+    if (user) {
+      saveAddress(values);
+    }
   }
 
   errorLine.textContent = "";
 
   const lines = cartLines();
   const totals = calculateTotals(lines);
-  const user = currentUser();
 
   // Tạo đơn hàng (lưu trong LocalStorage) rồi làm trống giỏ hàng.
   const order = placeOrder({
     userId: user ? user.id : null,
-    customer: {
-      fullName: values.fullName.trim(),
-      phone: values.phone.trim(),
-      email: normalizeEmail(values.email),
-    },
-    shipping: {
-      province: values.province.trim(),
-      district: values.district.trim(),
-      ward: values.ward.trim(),
-      address: values.address.trim(),
-    },
+    customer,
+    shipping,
     note: values.note.trim(),
     payment: values.payment,
     items: lines.map((line) => ({
@@ -12186,15 +12820,22 @@ actions["user-view"] = (button) => {
   const spent = list
     .filter((order) => order.status === "delivered")
     .reduce((sum, order) => sum + order.total, 0);
-  const address = user.address
-    ? [
-        user.address.address,
-        user.address.ward,
-        user.address.district,
-        user.address.province,
-      ]
-        .filter(Boolean)
-        .join(", ")
+  // Sổ địa chỉ (tối đa 3), địa chỉ đầu tiên là mặc định.
+  const addresses = user.addresses || [];
+  const address = addresses.length
+    ? addresses
+        .map(
+          (item, index) =>
+            index +
+            1 +
+            ". " +
+            item.fullName +
+            " · " +
+            item.phone +
+            " — " +
+            formatAddress(item),
+        )
+        .join("\n")
     : "Chưa cập nhật";
   const infoRows = [
     ["Họ và tên", user.fullName],
@@ -12203,12 +12844,16 @@ actions["user-view"] = (button) => {
     ["Quyền", user.role === "admin" ? "Quản trị viên (Admin)" : "Người dùng (User)"],
     ["Trạng thái", user.isLocked ? "Đã bị khóa" : "Đang hoạt động"],
     ["Ngày tạo", formatDate(user.createdAt)],
-    ["Địa chỉ", address],
+    ["Sổ địa chỉ (" + addresses.length + ")", address],
     ["Tổng đã mua (đơn đã giao)", money(spent)],
   ]
     .map(
       ([label, value]) =>
-        "<div><dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd></div>",
+        "<div><dt>" +
+        esc(label) +
+        '</dt><dd class="pre-line">' +
+        esc(value) +
+        "</dd></div>",
     )
     .join("");
   const orderRows =

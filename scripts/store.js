@@ -121,6 +121,99 @@ function imageSrc(path) {
   return productImages[movedImages[path] || path] || path;
 }
 
+// ---------- Địa chỉ giao hàng ----------
+// Bản chép tay của src/data/provinces.ts và src/lib/address.ts.
+
+// 34 tỉnh, thành phố của Việt Nam từ ngày 1/7/2025 (Nghị quyết 202/2025/QH15).
+// Từ ngày này không còn cấp quận/huyện: địa chỉ gồm tỉnh/thành → phường/xã → số nhà, đường.
+const PROVINCES = [
+  "An Giang",
+  "Bắc Ninh",
+  "Cà Mau",
+  "Cao Bằng",
+  "Cần Thơ",
+  "Đà Nẵng",
+  "Đắk Lắk",
+  "Điện Biên",
+  "Đồng Nai",
+  "Đồng Tháp",
+  "Gia Lai",
+  "Hà Nội",
+  "Hà Tĩnh",
+  "Hải Phòng",
+  "Huế",
+  "Hưng Yên",
+  "Khánh Hòa",
+  "Lai Châu",
+  "Lạng Sơn",
+  "Lào Cai",
+  "Lâm Đồng",
+  "Nghệ An",
+  "Ninh Bình",
+  "Phú Thọ",
+  "Quảng Ngãi",
+  "Quảng Ninh",
+  "Quảng Trị",
+  "Sơn La",
+  "Tây Ninh",
+  "Thái Nguyên",
+  "Thanh Hóa",
+  "TP. Hồ Chí Minh",
+  "Tuyên Quang",
+  "Vĩnh Long",
+];
+
+// Tên cũ hay gặp trong dữ liệu đã lưu → tên hiện nay.
+const RENAMED_PROVINCES = {
+  "Thừa Thiên Huế": "Huế",
+  "Hồ Chí Minh": "TP. Hồ Chí Minh",
+  "Thành phố Hồ Chí Minh": "TP. Hồ Chí Minh",
+  "TP Hồ Chí Minh": "TP. Hồ Chí Minh",
+  "TP.HCM": "TP. Hồ Chí Minh",
+};
+
+function normalizeProvince(name) {
+  const trimmed = String(name || "").trim();
+
+  return RENAMED_PROVINCES[trimmed] || trimmed;
+}
+
+function isProvince(name) {
+  return PROVINCES.includes(name);
+}
+
+// Mỗi tài khoản lưu tối đa 3 địa chỉ giao hàng, địa chỉ đầu tiên là mặc định.
+const MAX_ADDRESSES = 3;
+
+// "12 Lê Lợi, Phường Thuận Hóa, Huế" (quận/huyện chỉ có ở dữ liệu cũ).
+function formatAddress(address) {
+  return [address.address, address.ward, address.district, address.province]
+    .filter(Boolean)
+    .join(", ");
+}
+
+// Phần địa chỉ lưu vào đơn hàng (không gồm mã, người nhận).
+function toShipping(address) {
+  return { province: address.province, ward: address.ward, address: address.address };
+}
+
+// Kiểm tra các ô của một địa chỉ có người nhận. Trả về { tên ô: thông báo lỗi }.
+function validateAddressValues(values) {
+  const errors = {};
+
+  if (!String(values.fullName || "").trim())
+    errors.fullName = "Vui lòng nhập họ tên người nhận";
+  if (!String(values.phone || "").trim()) errors.phone = "Vui lòng nhập số điện thoại";
+  else if (!isValidPhone(values.phone))
+    errors.phone = "Số điện thoại không hợp lệ (ví dụ: 0901234567)";
+  if (!isProvince(values.province)) errors.province = "Vui lòng chọn tỉnh / thành phố";
+  if (!String(values.ward || "").trim()) errors.ward = "Vui lòng nhập phường / xã";
+  if (!String(values.address || "").trim())
+    errors.address = "Vui lòng nhập số nhà, tên đường";
+
+  return errors;
+}
+
 // ---------- Dữ liệu mẫu ----------
 
 const seedCategories = [
@@ -166,12 +259,24 @@ const seedUsers = [
     role: "user",
     isLocked: false,
     createdAt: "2026-05-20T09:15:00.000Z",
-    address: {
-      province: "Thừa Thiên Huế",
-      district: "Thành phố Huế",
-      ward: "Phường Vĩnh Ninh",
-      address: "12 Lê Lợi",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Nguyễn Văn A",
+        phone: "0901234567",
+        province: "Huế",
+        ward: "Phường Thuận Hóa",
+        address: "12 Lê Lợi",
+      },
+      {
+        id: "dc-2",
+        fullName: "Nguyễn Văn A",
+        phone: "0901234567",
+        province: "Đà Nẵng",
+        ward: "Phường Hải Châu",
+        address: "20 Bạch Đằng",
+      },
+    ],
   },
   {
     id: "u-tranthib",
@@ -182,12 +287,16 @@ const seedUsers = [
     role: "user",
     isLocked: false,
     createdAt: "2026-06-02T10:30:00.000Z",
-    address: {
-      province: "Đà Nẵng",
-      district: "Quận Hải Châu",
-      ward: "Phường Thạch Thang",
-      address: "45 Trần Phú",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Trần Thị B",
+        phone: "0912345678",
+        province: "Đà Nẵng",
+        ward: "Phường Hải Châu",
+        address: "45 Trần Phú",
+      },
+    ],
   },
   {
     id: "u-lethic",
@@ -198,12 +307,16 @@ const seedUsers = [
     role: "user",
     isLocked: false,
     createdAt: "2026-07-18T14:00:00.000Z",
-    address: {
-      province: "Hà Nội",
-      district: "Quận Cầu Giấy",
-      ward: "Phường Dịch Vọng",
-      address: "8 Xuân Thủy",
-    },
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: "Lê Thị C",
+        phone: "0987654321",
+        province: "Hà Nội",
+        ward: "Phường Cầu Giấy",
+        address: "8 Xuân Thủy",
+      },
+    ],
   },
   {
     id: "u-phamvand",
@@ -239,7 +352,7 @@ function seedOrder(id, userId, createdAt, status, lines) {
     id,
     userId,
     customer: { fullName: user.fullName, phone: user.phone, email: user.email },
-    shipping: { ...user.address },
+    shipping: toShipping(user.addresses[0]),
     note: "",
     payment: "cod",
     items,
@@ -414,6 +527,30 @@ try {
 }
 let categories = loadList(STORAGE_KEYS.categories, seedCategories);
 let users = loadList(STORAGE_KEYS.users, seedUsers);
+
+// Dữ liệu đã lưu từ trước chỉ có một địa chỉ (`address`): chuyển sang sổ địa chỉ.
+users = users.map((user) => {
+  if (user.addresses || !user.address) {
+    return user;
+  }
+
+  const { address: legacy, ...rest } = user;
+
+  return {
+    ...rest,
+    addresses: [
+      {
+        id: "dc-1",
+        fullName: user.fullName,
+        phone: user.phone,
+        province: normalizeProvince(legacy.province),
+        district: legacy.district,
+        ward: legacy.ward,
+        address: legacy.address,
+      },
+    ],
+  };
+});
 let orders = loadList(STORAGE_KEYS.orders, seedOrders);
 
 // Trình duyệt đã lưu đơn hàng từ trước vẫn nhận thêm các đơn mẫu mới (theo mã đơn).
@@ -648,8 +785,63 @@ function updateProfile(input) {
   return { ok: true };
 }
 
-function updateAddress(address) {
-  patchCurrentUser({ address });
+// Sổ địa chỉ (tối đa 3): thêm mới khi không có `id`, sửa khi có `id`.
+function saveAddress(values, id) {
+  const user = currentUser();
+
+  if (!user) {
+    return { ok: false, message: "Bạn cần đăng nhập để thực hiện thao tác này." };
+  }
+
+  const list = user.addresses || [];
+
+  if (!id && list.length >= MAX_ADDRESSES) {
+    return {
+      ok: false,
+      message:
+        "Mỗi tài khoản chỉ lưu được " +
+        MAX_ADDRESSES +
+        " địa chỉ. Hãy sửa hoặc xóa bớt.",
+    };
+  }
+
+  const address = {
+    id: id || "dc-" + Date.now().toString(36),
+    fullName: values.fullName.trim(),
+    phone: values.phone.trim(),
+    province: values.province,
+    ward: values.ward.trim(),
+    address: values.address.trim(),
+  };
+
+  patchCurrentUser({
+    addresses: id
+      ? list.map((item) => (item.id === id ? address : item))
+      : [...list, address],
+  });
+
+  return { ok: true };
+}
+
+function deleteAddress(id) {
+  const user = currentUser();
+
+  if (user) {
+    patchCurrentUser({
+      addresses: (user.addresses || []).filter((item) => item.id !== id),
+    });
+  }
+}
+
+// Đưa địa chỉ lên đầu danh sách, trở thành địa chỉ mặc định.
+function setDefaultAddress(id) {
+  const user = currentUser();
+  const list = (user && user.addresses) || [];
+  const chosen = list.find((item) => item.id === id);
+
+  if (chosen) {
+    patchCurrentUser({ addresses: [chosen, ...list.filter((item) => item.id !== id)] });
+  }
 }
 
 function changePassword(currentPassword, newPassword) {
