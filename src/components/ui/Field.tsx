@@ -12,7 +12,7 @@ type BaseProps = {
 const fieldStyle =
   "w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#7A7F7B] focus:outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-muted";
 const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
+const fieldBad = "border-danger focus:border-danger focus:ring-danger/20";
 
 function stateStyle(error?: string) {
   return error ? fieldBad : fieldOk;
@@ -39,7 +39,7 @@ function FieldFrame({
       {error && (
         <p
           id={`${id}-error`}
-          className="mt-1.5 text-sm text-sale"
+          className="mt-1.5 text-sm text-danger"
         >
           {error}
         </p>

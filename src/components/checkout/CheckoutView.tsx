@@ -317,7 +317,7 @@ export default function CheckoutView() {
                           {formatAddress(item)}
                         </span>
                         {!usable && (
-                          <span className="mt-1 block text-sm font-semibold text-sale">
+                          <span className="mt-1 block text-sm font-semibold text-danger">
                             Tỉnh / thành phố cũ: cần sửa trong sổ địa chỉ trước khi
                             dùng.
                           </span>
@@ -459,7 +459,7 @@ export default function CheckoutView() {
         {Object.values(errors).some(Boolean) && (
           <p
             role="alert"
-            className="mt-4 text-sm text-sale"
+            className="mt-4 text-sm text-danger"
           >
             Vui lòng kiểm tra lại các thông tin được đánh dấu.
           </p>

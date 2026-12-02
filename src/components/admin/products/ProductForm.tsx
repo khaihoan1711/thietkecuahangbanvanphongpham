@@ -383,7 +383,7 @@ export default function ProductForm({
               </div>
 
               {isUploadedImage && errors.image && (
-                <p className="text-sm text-sale">{errors.image}</p>
+                <p className="text-sm text-danger">{errors.image}</p>
               )}
             </div>
           </div>
@@ -418,7 +418,7 @@ export default function ProductForm({
         {Object.values(errors).some(Boolean) && (
           <p
             role="alert"
-            className="text-sm text-sale"
+            className="text-sm text-danger"
           >
             Vui lòng kiểm tra lại các thông tin được đánh dấu.
           </p>

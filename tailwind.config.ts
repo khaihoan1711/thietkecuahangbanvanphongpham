@@ -12,7 +12,8 @@ const config: Config = {
         primary: { DEFAULT: "#176bc0", dark: "#12549a", soft: "#e6f2ff" },
         navy: { DEFAULT: "#14365b", soft: "#eaf3ff" },
         yellow: { DEFAULT: "#F8B931", soft: "#FFF6D9" },
-        sale: "#176bc0",
+        // Màu báo lỗi, cảnh báo (chữ lỗi dưới ô nhập, viền ô nhập sai, nút xóa)
+        danger: "#DC2626",
         footer: { DEFAULT: "#14365b", text: "#E8EDF3", muted: "#AEB9C6" },
       },
       fontFamily: {

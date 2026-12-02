@@ -13,7 +13,7 @@ type Errors = { email?: string; password?: string };
 const fieldStyle =
   "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#7A7F7B] focus:outline-none focus:ring-[3px]";
 const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
+const fieldBad = "border-danger focus:border-danger focus:ring-danger/20";
 
 // Chỉ cho phép quay lại các đường dẫn nội bộ của website (tránh chuyển hướng ra trang khác).
 function safeNext(next?: string) {
@@ -97,7 +97,7 @@ export default function LoginForm({ next }: { next?: string }) {
         {errors.email && (
           <p
             id="email-error"
-            className="mt-1.5 text-sm text-sale"
+            className="mt-1.5 text-sm text-danger"
           >
             {errors.email}
           </p>
@@ -127,7 +127,7 @@ export default function LoginForm({ next }: { next?: string }) {
         {errors.password && (
           <p
             id="password-error"
-            className="mt-1.5 text-sm text-sale"
+            className="mt-1.5 text-sm text-danger"
           >
             {errors.password}
           </p>

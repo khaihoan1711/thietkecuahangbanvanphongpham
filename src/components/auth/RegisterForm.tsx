@@ -29,7 +29,7 @@ const emptyForm: FormValues = {
 const fieldStyle =
   "h-12 w-full rounded-lg border bg-white px-4 text-ink transition-colors duration-200 placeholder:text-[#7A7F7B] focus:outline-none focus:ring-[3px]";
 const fieldOk = "border-line focus:border-primary focus:ring-primary-soft";
-const fieldBad = "border-sale focus:border-sale focus:ring-sale/20";
+const fieldBad = "border-danger focus:border-danger focus:ring-danger/20";
 
 // Field order = order of the checks, so the first error is also the first field on the page
 const fieldOrder: (keyof FormValues)[] = [
@@ -140,7 +140,7 @@ export default function RegisterForm() {
         {error && (
           <p
             id={`${field}-error`}
-            className="mt-1.5 text-sm text-sale"
+            className="mt-1.5 text-sm text-danger"
           >
             {error}
           </p>

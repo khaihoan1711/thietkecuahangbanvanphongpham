@@ -146,7 +146,7 @@ export default function AddressSection({ user }: { user: User }) {
               </div>
               <p className="mt-1 text-sm text-ink">{formatAddress(address)}</p>
               {outdated && (
-                <p className="mt-1 text-sm font-semibold text-sale">
+                <p className="mt-1 text-sm font-semibold text-danger">
                   Tỉnh / thành phố đã thay đổi sau sáp nhập: vui lòng bấm “Sửa” để chọn
                   lại.
                 </p>
@@ -174,7 +174,7 @@ export default function AddressSection({ user }: { user: User }) {
                 <button
                   type="button"
                   onClick={() => setDeleting(address)}
-                  className={`${lightButton} text-red-600`}
+                  className={`${lightButton} text-danger`}
                 >
                   Xóa
                 </button>
