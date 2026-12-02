@@ -1226,7 +1226,7 @@ document.addEventListener("change", (event) => {
 document
   .getElementById("cart-button")
   .addEventListener("click", () => document.getElementById("cart-dialog").showModal());
-// Nút "Đặt hàng" trong giỏ hàng: sang trang thanh toán để nhập thông tin giao hàng.
+// Nút "Tiến hành thanh toán" trong giỏ hàng: sang trang thanh toán để chọn địa chỉ giao hàng.
 document.getElementById("place-order").addEventListener("click", () => {
   if (isAdmin()) {
     toast(ADMIN_CANNOT_BUY, "error");
