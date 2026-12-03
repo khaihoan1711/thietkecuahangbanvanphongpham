@@ -12,6 +12,32 @@
       "/images/products/but/but-gel-thien-long-gel-070-1.jpg",
       "/images/products/but/but-gel-thien-long-gel-070-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#1D4ED8",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      },
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#111827",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      },
+      {
+        "id": "do",
+        "label": "Đỏ",
+        "hex": "#DC2626",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      },
+      {
+        "id": "tim",
+        "label": "Tím",
+        "hex": "#7C3AED",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      }
+    ],
     "alt": "Bút gel Thiên Long Soft Touch GEL-070",
     "price": 12600,
     "oldPrice": 17000,
@@ -36,6 +62,38 @@
       "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg",
       "/images/products/but/but-da-quang-thien-long-hl-029-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "vang",
+        "label": "Vàng",
+        "hex": "#FACC15",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "xanh-la",
+        "label": "Xanh lá",
+        "hex": "#4ADE80",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F472B6",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "cam",
+        "label": "Cam",
+        "hex": "#FB923C",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "xanh-duong",
+        "label": "Xanh dương",
+        "hex": "#38BDF8",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      }
+    ],
     "alt": "Bút dạ quang Thiên Long Hi!Line Neon HL-029",
     "price": 12750,
     "oldPrice": 17000,
@@ -59,6 +117,26 @@
     "images": [
       "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg",
       "/images/products/but/but-long-bang-thien-long-wb-03-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#1D4ED8",
+        "image": "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg"
+      },
+      {
+        "id": "do",
+        "label": "Đỏ",
+        "hex": "#DC2626",
+        "image": "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg"
+      },
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#111827",
+        "image": "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg"
+      }
     ],
     "alt": "Bút lông bảng Thiên Long WB-03",
     "price": 8100,
@@ -154,6 +232,32 @@
       "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg",
       "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F9A8D4",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      },
+      {
+        "id": "xanh",
+        "label": "Xanh dương",
+        "hex": "#93C5FD",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      },
+      {
+        "id": "xanh-la",
+        "label": "Xanh lá",
+        "hex": "#86EFAC",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      },
+      {
+        "id": "vang",
+        "label": "Vàng",
+        "hex": "#FDE68A",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      }
+    ],
     "alt": "Sổ lò xo Klong Caro/Grid B5 120 trang",
     "price": 25000,
     "oldPrice": 30000,
@@ -177,6 +281,26 @@
     "images": [
       "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg",
       "/images/products/vo-so/so-cong-binder-campus-a5-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#2563EB",
+        "image": "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg"
+      },
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F472B6",
+        "image": "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg"
+      },
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#1F2937",
+        "image": "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg"
+      }
     ],
     "alt": "Sổ còng Binder Campus A5 kèm 100 tờ",
     "price": 60000,
@@ -272,6 +396,26 @@
     "images": [
       "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg",
       "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F9A8D4",
+        "image": "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg"
+      },
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#7DD3FC",
+        "image": "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg"
+      },
+      {
+        "id": "tim",
+        "label": "Tím",
+        "hex": "#C4B5FD",
+        "image": "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg"
+      }
     ],
     "alt": "Sổ lò xo kẻ ngang 120 trang A5 Thiên Long",
     "price": 26500,
@@ -1131,6 +1275,26 @@
       "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg",
       "/images/products/balo/balo-thien-long-lite-bp-038-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#111827",
+        "image": "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg"
+      },
+      {
+        "id": "xanh-navy",
+        "label": "Xanh navy",
+        "hex": "#1E3A8A",
+        "image": "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg"
+      },
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F9A8D4",
+        "image": "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg"
+      }
+    ],
     "alt": "Cặp - Balo Thiên Long Lite BP-038 siêu nhẹ 440g",
     "price": 237500,
     "oldPrice": 324000,
@@ -1250,6 +1414,20 @@
     "images": [
       "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-1.jpg",
       "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "vang",
+        "label": "Vàng (Pikachu)",
+        "hex": "#FACC15",
+        "image": "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-1.jpg"
+      },
+      {
+        "id": "xanh",
+        "label": "Xanh (Eevee)",
+        "hex": "#60A5FA",
+        "image": "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-1.jpg"
+      }
     ],
     "alt": "Túi - Bóp đựng bút viết Thiên Long Pokémon Premium PCA-024/PKM",
     "price": 87000,

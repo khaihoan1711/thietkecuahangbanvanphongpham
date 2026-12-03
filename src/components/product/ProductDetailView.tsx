@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
-import PenDetail from "@/components/product/PenDetail";
-import ProductGallery from "@/components/product/ProductGallery";
-import ProductPurchase from "@/components/product/ProductPurchase";
+import ProductDetailMain from "@/components/product/ProductDetailMain";
 import { useCatalog } from "@/context/CatalogContext";
 import { getRelatedProducts } from "@/data/products";
-import { formatVND } from "@/lib/format";
 
 // Nội dung trang chi tiết sản phẩm. Sản phẩm lấy từ kho dữ liệu chung,
 // nên sản phẩm do Admin thêm hoặc sửa cũng hiển thị đúng ở đây.
@@ -49,10 +46,6 @@ export default function ProductDetailView({ productId }: { productId: string }) 
 
   const category = getCategoryLabel(product.category);
   const related = getRelatedProducts(products, product);
-  const images = Array.from(new Set([product.image, ...(product.images ?? [])]));
-  const discount = product.oldPrice
-    ? Math.round((1 - product.price / product.oldPrice) * 100)
-    : 0;
   const rows = [
     ["Mã sản phẩm", product.sku],
     ["Thương hiệu", product.brand],
@@ -99,67 +92,11 @@ export default function ProductDetailView({ productId }: { productId: string }) 
         </div>
       </section>
       <section className="bg-white py-8 md:py-12">
-        {product.units ? (
-          <PenDetail
-            key={product.id}
-            product={product}
-          />
-        ) : (
-          <div className="mx-auto grid max-w-container items-start gap-8 px-4 md:grid-cols-2 md:px-6 lg:gap-14 lg:px-8">
-            <ProductGallery
-              key={product.id}
-              images={images}
-              alt={product.alt}
-            />
-            <div className="py-2 lg:py-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-primary">
-                KhaiHoan Stationery · {product.sku}
-              </p>
-              <h1 className="mt-3 text-3xl font-bold leading-tight text-navy md:text-4xl">
-                {product.name}
-              </h1>
-              <p className="mt-3 text-sm text-ink-muted">Chưa có đánh giá</p>
-              <div className="mt-6 flex flex-wrap items-baseline gap-3">
-                <span className="text-4xl font-bold text-primary">
-                  {formatVND(product.price)}
-                </span>
-                {product.oldPrice && (
-                  <del className="text-lg text-ink-muted">
-                    {formatVND(product.oldPrice)}
-                  </del>
-                )}
-                {discount > 0 && (
-                  <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-bold text-primary">
-                    Giảm {discount}%
-                  </span>
-                )}
-              </div>
-              <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-4 text-sm">
-                <p>
-                  <span className="text-ink-muted">Thương hiệu: </span>
-                  {product.brand}
-                </p>
-                <p>
-                  <span className="text-ink-muted">Quy cách: </span>
-                  {product.pack}
-                </p>
-              </div>
-              <p className="mt-6 leading-8 text-ink-muted">
-                {product.shortDescription}
-              </p>
-              <ProductPurchase
-                key={product.id}
-                productId={product.id}
-              />
-              <Link
-                href={`/danh-muc/${product.category}`}
-                className="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
-              >
-                ← Xem thêm {category.toLowerCase()}
-              </Link>
-            </div>
-          </div>
-        )}
+        <ProductDetailMain
+          key={product.id}
+          product={product}
+          categoryLabel={category}
+        />
       </section>
       <section className="py-10 md:py-14">
         <div className="mx-auto grid max-w-container gap-8 px-4 md:px-6 lg:grid-cols-[1.5fr_1fr] lg:px-8">

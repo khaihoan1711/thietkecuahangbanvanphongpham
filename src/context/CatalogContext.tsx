@@ -47,12 +47,28 @@ function fillMissingStock(saved: Product[]) {
   });
 }
 
+// Sản phẩm mẫu đã lưu từ trước khi có lựa chọn màu thì nhận danh sách màu mới.
+// Admin không sửa màu trong form, nên thêm mỗi lần đọc dữ liệu vẫn an toàn.
+function fillMissingColors(saved: Product[]) {
+  return saved.map((product) => {
+    const seed = seedProducts.find((item) => item.id === product.id);
+
+    return !product.colors && seed?.colors
+      ? { ...product, colors: seed.colors }
+      : product;
+  });
+}
+
+function upgradeProducts(saved: Product[]) {
+  return fillMissingColors(fillMissingStock(saved));
+}
+
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [products, setProducts, productsReady] = usePersistentState<Product[]>(
     STORAGE_KEYS.products,
     seedProducts,
     Array.isArray,
-    fillMissingStock,
+    upgradeProducts,
   );
   const [categories, setCategories, categoriesReady] = usePersistentState<Category[]>(
     STORAGE_KEYS.categories,

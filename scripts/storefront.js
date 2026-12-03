@@ -614,15 +614,21 @@ function syncDetail() {
   const hint = document.getElementById("stock-hint");
   if (hint)
     hint.textContent =
-      remaining() <= 0
-        ? "Bạn đã chọn hết số lượng có sẵn."
-        : `Có sẵn: ${activeProduct.stock} cây`;
+      activeProduct.stock === 0
+        ? "Sản phẩm đã hết hàng."
+        : remaining() <= 0
+          ? "Bạn đã chọn hết số lượng có sẵn."
+          : `Còn ${activeProduct.stock} sản phẩm trong kho`;
+  const unitName = document.getElementById("selected-unit");
+  if (unitName) unitName.textContent = p.pack.split(" · ")[0];
   syncQuantity(detailQuantity());
 }
 function chooseImage(src) {
   activeImage = src;
-  const color = activeProduct.colors?.find((c) => c.image === src);
-  if (color) activeSelection.colorId = color.id;
+  // Chỉ đổi màu khi ảnh này là ảnh riêng của đúng một màu
+  // (nhiều màu dùng chung ảnh chính thì giữ nguyên màu đang chọn).
+  const colors = (activeProduct.colors || []).filter((c) => c.image === src);
+  if (colors.length === 1) activeSelection.colorId = colors[0].id;
   syncDetail();
   syncQuantity(1);
   document.getElementById("purchase-message").textContent = "";
@@ -631,9 +637,16 @@ function renderDetail(product) {
   activeProduct = product;
   activeSelection = selectionFor(product);
   activeImage = selectedProduct(product).image;
-  activeImages = [...new Set([product.image, ...(product.images || [])])];
-  const category = categoryLabel(product.category),
-    isPen = !!product.units;
+  activeImages = [
+    ...new Set([
+      product.image,
+      ...(product.images || []),
+      ...(product.colors || []).map((color) => color.image),
+    ]),
+  ];
+  // Mọi sản phẩm dùng chung một bố cục: chọn quy cách (nếu có), chọn màu (nếu có),
+  // số lượng, Mua ngay / Thêm vào giỏ.
+  const category = categoryLabel(product.category);
   const related = [
     ...products.filter((p) => p.id !== product.id && p.category === product.category),
     ...products.filter((p) => p.id !== product.id && p.category !== product.category),
@@ -659,7 +672,7 @@ function renderDetail(product) {
         </nav>
       </div>
     </section>
-    <section class="detail-top ${isPen ? "pen-detail" : ""}">
+    <section class="detail-top">
       <div class="wrap detail-layout">
         <div>
           <div class="gallery-main">
@@ -707,19 +720,16 @@ function renderDetail(product) {
               Thương hiệu:
               <span>${esc(product.brand)}</span>
             </div>
-            ${isPen
-              ? /* HTML */ `
-                  <div>
-                    Tình trạng:
-                    <span>${product.stock ? "Còn hàng" : "Hết hàng"}</span>
-                  </div>
-                `
-              : /* HTML */ `
-                  <div>
-                    Quy cách:
-                    <span>${esc(product.pack)}</span>
-                  </div>
-                `}
+            <div>
+              Quy cách:
+              <span id="selected-unit">${esc(product.pack)}</span>
+            </div>
+            <div>
+              Tình trạng:
+              <span class="${product.stock === 0 ? "out-of-stock" : ""}">
+                ${product.stock === 0 ? "Hết hàng" : "Còn hàng"}
+              </span>
+            </div>
           </div>
           <div
             class="detail-price"
@@ -734,11 +744,11 @@ function renderDetail(product) {
             </del>
           </div>
           <p class="detail-summary">${esc(product.shortDescription)}</p>
-          ${isPen
+          ${product.units?.length
             ? /* HTML */ `
                 <fieldset class="option-row">
-                  <legend class="sr-only">Đơn vị tính</legend>
-                  <span class="option-label">Đơn vị tính:</span>
+                  <legend class="sr-only">Quy cách</legend>
+                  <span class="option-label">Quy cách:</span>
                   ${product.units
                     .map(
                       (unit) => /* HTML */ `
@@ -759,8 +769,8 @@ function renderDetail(product) {
           ${product.colors?.length
             ? /* HTML */ `
                 <fieldset class="option-row">
-                  <legend class="sr-only">Màu mực</legend>
-                  <span class="option-label">Màu mực:</span>
+                  <legend class="sr-only">Màu sắc</legend>
+                  <span class="option-label">Màu sắc:</span>
                   ${product.colors
                     .map(
                       (color) => /* HTML */ `
@@ -815,11 +825,22 @@ function renderDetail(product) {
               +
             </button>
           </div>
-          ${isPen ? '<p id="stock-hint" class="muted"></p>' : ""}
+          ${product.stock !== undefined ? '<p id="stock-hint" class="muted"></p>' : ""}
           <div class="purchase-buttons">
-            ${isPen
-              ? '<button type="button" class="btn pen-add" data-purchase="add">THÊM VÀO GIỎ HÀNG</button>'
-              : '<button type="button" class="btn" data-purchase="buy">MUA NGAY</button><button type="button" class="btn light" data-purchase="add">+ Thêm vào giỏ</button>'}
+            <button
+              type="button"
+              class="btn"
+              data-purchase="buy"
+            >
+              MUA NGAY
+            </button>
+            <button
+              type="button"
+              class="btn light"
+              data-purchase="add"
+            >
+              + Thêm vào giỏ
+            </button>
           </div>
           <p
             id="purchase-message"
@@ -856,9 +877,16 @@ function renderDetail(product) {
             ["Danh mục", category],
             [
               "Quy cách",
-              isPen ? product.units.map((u) => u.label).join(" / ") : product.pack,
+              product.units
+                ? product.units.map((u) => u.label).join(" / ")
+                : product.pack,
             ],
-            ...(isPen ? [["Số lượng có sẵn", product.stock + " cây"]] : []),
+            ...(product.colors?.length
+              ? [["Màu sắc", product.colors.map((c) => c.label).join(", ")]]
+              : []),
+            ...(product.stock !== undefined
+              ? [["Số lượng còn", product.stock + " sản phẩm"]]
+              : []),
           ]
             .map(
               ([label, value]) => /* HTML */ `
@@ -1213,8 +1241,7 @@ document.addEventListener("click", (event) => {
     syncQuantity(1);
     document.getElementById("purchase-message").textContent =
       `Đã thêm ${quantity} ${p.pack.toLowerCase()} vào giỏ hàng.`;
-    if (purchase.dataset.purchase === "buy")
-      document.getElementById("cart-dialog").showModal();
+    if (purchase.dataset.purchase === "buy") goTo("#thanh-toan");
     else toast("Đã thêm sản phẩm vào giỏ hàng");
   }
 });

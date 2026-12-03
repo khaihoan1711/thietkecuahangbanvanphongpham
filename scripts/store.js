@@ -528,6 +528,16 @@ try {
 } catch {
   // Trình duyệt chặn LocalStorage: dùng dữ liệu đang có.
 }
+
+// Sản phẩm mẫu đã lưu từ trước khi có lựa chọn màu thì nhận danh sách màu mới.
+// Admin không sửa màu trong form, nên thêm mỗi lần đọc dữ liệu vẫn an toàn.
+products = products.map((product) => {
+  const seed = seedProducts.find((item) => item.id === product.id);
+
+  return !product.colors && seed && seed.colors
+    ? { ...product, colors: clone(seed.colors) }
+    : product;
+});
 let categories = loadList(STORAGE_KEYS.categories, seedCategories);
 let users = loadList(STORAGE_KEYS.users, seedUsers);
 

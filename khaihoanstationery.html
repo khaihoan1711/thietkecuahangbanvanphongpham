@@ -1587,9 +1587,9 @@ dialog::backdrop {
   min-height: 42px;
 }
 .unit-option[aria-pressed="true"] {
-  border-color: #ff7c27;
-  color: #df6200;
-  background: #fff9f5;
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #e6f2ff;
   padding-right: 28px;
 }
 .unit-option[aria-pressed="true"]:after {
@@ -1607,8 +1607,8 @@ dialog::backdrop {
   border-radius: 7px;
 }
 .color-option[aria-pressed="true"] {
-  border-color: #ff7c27;
-  box-shadow: 0 0 0 2px #ff7c2733;
+  border-color: white;
+  box-shadow: 0 0 0 2px var(--primary);
 }
 .color-option[aria-pressed="true"]:after {
   content: "✓";
@@ -1621,66 +1621,6 @@ dialog::backdrop {
   border-radius: 50%;
   background: #0008;
   color: white;
-}
-.pen-detail .gallery-main {
-  border: 0;
-  border-radius: 0;
-  padding: 24px;
-}
-.pen-detail .gallery-thumbs button {
-  width: 110px;
-  height: 90px;
-  border-width: 1px;
-  border-radius: 5px;
-}
-.pen-detail .gallery-thumbs button[aria-pressed="true"] {
-  border-color: #ff7c27;
-}
-.pen-detail .detail-info {
-  padding: 6px 0;
-}
-.pen-detail .detail-info h1 {
-  font-weight: 500;
-  margin: 0 0 20px;
-}
-.pen-detail .detail-meta {
-  border: 0;
-  padding: 0;
-  gap: 10px 18px;
-  margin-bottom: 20px;
-}
-.pen-detail .detail-meta span {
-  color: #e56300;
-}
-.pen-detail .detail-price {
-  background: #f1f1f1;
-  padding: 10px 20px;
-  border-radius: 6px;
-  margin-bottom: 22px;
-}
-.pen-detail .detail-price strong {
-  color: #e56300;
-}
-.pen-detail .detail-summary {
-  margin: 20px 0;
-  line-height: 1.8;
-}
-.pen-detail .quantity-label {
-  margin: 18px 0 10px;
-}
-.pen-detail .purchase-buttons {
-  display: block;
-  margin-top: 20px;
-}
-.pen-detail .pen-add {
-  background: #ff5722;
-  border-radius: 7px;
-  width: 100%;
-  max-width: 380px;
-  min-height: 58px;
-}
-.pen-detail .pen-add:hover {
-  background: #ed4817;
 }
 button:disabled {
   cursor: default;
@@ -1696,26 +1636,6 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
-  .pen-detail .gallery-main {
-    max-width: 440px;
-    padding: 18px;
-  }
-  .pen-detail .gallery-thumbs {
-    justify-content: flex-start;
-  }
-  .pen-detail .gallery-thumbs button {
-    width: 85px;
-    height: 76px;
-  }
-  .pen-detail .detail-info h1 {
-    font-size: 27px;
-  }
-  .pen-detail .detail-price strong {
-    font-size: 32px;
-  }
-  .pen-detail .pen-add {
-    max-width: none;
-  }
   .option-label {
     min-width: 94px;
   }
@@ -2010,6 +1930,10 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
 .voucher-row [hidden],
 .order-totals [hidden] {
   display: none;
+}
+.out-of-stock {
+  color: #dc2626;
+  font-weight: 600;
 }
 
 /* ============================================================
@@ -4321,6 +4245,32 @@ const seedProducts = [
       "/images/products/but/but-gel-thien-long-gel-070-1.jpg",
       "/images/products/but/but-gel-thien-long-gel-070-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#1D4ED8",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      },
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#111827",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      },
+      {
+        "id": "do",
+        "label": "Đỏ",
+        "hex": "#DC2626",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      },
+      {
+        "id": "tim",
+        "label": "Tím",
+        "hex": "#7C3AED",
+        "image": "/images/products/but/but-gel-thien-long-gel-070-1.jpg"
+      }
+    ],
     "alt": "Bút gel Thiên Long Soft Touch GEL-070",
     "price": 12600,
     "oldPrice": 17000,
@@ -4345,6 +4295,38 @@ const seedProducts = [
       "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg",
       "/images/products/but/but-da-quang-thien-long-hl-029-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "vang",
+        "label": "Vàng",
+        "hex": "#FACC15",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "xanh-la",
+        "label": "Xanh lá",
+        "hex": "#4ADE80",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F472B6",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "cam",
+        "label": "Cam",
+        "hex": "#FB923C",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      },
+      {
+        "id": "xanh-duong",
+        "label": "Xanh dương",
+        "hex": "#38BDF8",
+        "image": "/images/products/but/but-da-quang-thien-long-hl-029-1.jpg"
+      }
+    ],
     "alt": "Bút dạ quang Thiên Long Hi!Line Neon HL-029",
     "price": 12750,
     "oldPrice": 17000,
@@ -4368,6 +4350,26 @@ const seedProducts = [
     "images": [
       "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg",
       "/images/products/but/but-long-bang-thien-long-wb-03-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#1D4ED8",
+        "image": "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg"
+      },
+      {
+        "id": "do",
+        "label": "Đỏ",
+        "hex": "#DC2626",
+        "image": "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg"
+      },
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#111827",
+        "image": "/images/products/but/but-long-bang-thien-long-wb-03-1.jpg"
+      }
     ],
     "alt": "Bút lông bảng Thiên Long WB-03",
     "price": 8100,
@@ -4463,6 +4465,32 @@ const seedProducts = [
       "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg",
       "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F9A8D4",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      },
+      {
+        "id": "xanh",
+        "label": "Xanh dương",
+        "hex": "#93C5FD",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      },
+      {
+        "id": "xanh-la",
+        "label": "Xanh lá",
+        "hex": "#86EFAC",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      },
+      {
+        "id": "vang",
+        "label": "Vàng",
+        "hex": "#FDE68A",
+        "image": "/images/products/vo-so/so-lo-xo-klong-b5-120-trang-1.jpg"
+      }
+    ],
     "alt": "Sổ lò xo Klong Caro/Grid B5 120 trang",
     "price": 25000,
     "oldPrice": 30000,
@@ -4486,6 +4514,26 @@ const seedProducts = [
     "images": [
       "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg",
       "/images/products/vo-so/so-cong-binder-campus-a5-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#2563EB",
+        "image": "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg"
+      },
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F472B6",
+        "image": "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg"
+      },
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#1F2937",
+        "image": "/images/products/vo-so/so-cong-binder-campus-a5-1.jpg"
+      }
     ],
     "alt": "Sổ còng Binder Campus A5 kèm 100 tờ",
     "price": 60000,
@@ -4581,6 +4629,26 @@ const seedProducts = [
     "images": [
       "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg",
       "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F9A8D4",
+        "image": "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg"
+      },
+      {
+        "id": "xanh",
+        "label": "Xanh",
+        "hex": "#7DD3FC",
+        "image": "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg"
+      },
+      {
+        "id": "tim",
+        "label": "Tím",
+        "hex": "#C4B5FD",
+        "image": "/images/products/vo-so/so-lo-xo-thien-long-a5-120-trang-1.jpg"
+      }
     ],
     "alt": "Sổ lò xo kẻ ngang 120 trang A5 Thiên Long",
     "price": 26500,
@@ -5443,6 +5511,26 @@ const seedProducts = [
       "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg",
       "/images/products/balo/balo-thien-long-lite-bp-038-2.jpg"
     ],
+    "colors": [
+      {
+        "id": "den",
+        "label": "Đen",
+        "hex": "#111827",
+        "image": "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg"
+      },
+      {
+        "id": "xanh-navy",
+        "label": "Xanh navy",
+        "hex": "#1E3A8A",
+        "image": "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg"
+      },
+      {
+        "id": "hong",
+        "label": "Hồng",
+        "hex": "#F9A8D4",
+        "image": "/images/products/balo/balo-thien-long-lite-bp-038-1.jpg"
+      }
+    ],
     "alt": "Cặp - Balo Thiên Long Lite BP-038 siêu nhẹ 440g",
     "price": 237500,
     "oldPrice": 324000,
@@ -5562,6 +5650,20 @@ const seedProducts = [
     "images": [
       "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-1.jpg",
       "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-2.jpg"
+    ],
+    "colors": [
+      {
+        "id": "vang",
+        "label": "Vàng (Pikachu)",
+        "hex": "#FACC15",
+        "image": "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-1.jpg"
+      },
+      {
+        "id": "xanh",
+        "label": "Xanh (Eevee)",
+        "hex": "#60A5FA",
+        "image": "/images/products/balo/tui-bop-viet-thien-long-pokemon-premium-pca-024-1.jpg"
+      }
     ],
     "alt": "Túi - Bóp đựng bút viết Thiên Long Pokémon Premium PCA-024/PKM",
     "price": 87000,
@@ -8696,6 +8798,16 @@ try {
 } catch {
   // Trình duyệt chặn LocalStorage: dùng dữ liệu đang có.
 }
+
+// Sản phẩm mẫu đã lưu từ trước khi có lựa chọn màu thì nhận danh sách màu mới.
+// Admin không sửa màu trong form, nên thêm mỗi lần đọc dữ liệu vẫn an toàn.
+products = products.map((product) => {
+  const seed = seedProducts.find((item) => item.id === product.id);
+
+  return !product.colors && seed && seed.colors
+    ? { ...product, colors: clone(seed.colors) }
+    : product;
+});
 let categories = loadList(STORAGE_KEYS.categories, seedCategories);
 let users = loadList(STORAGE_KEYS.users, seedUsers);
 
@@ -14032,15 +14144,21 @@ function syncDetail() {
   const hint = document.getElementById("stock-hint");
   if (hint)
     hint.textContent =
-      remaining() <= 0
-        ? "Bạn đã chọn hết số lượng có sẵn."
-        : `Có sẵn: ${activeProduct.stock} cây`;
+      activeProduct.stock === 0
+        ? "Sản phẩm đã hết hàng."
+        : remaining() <= 0
+          ? "Bạn đã chọn hết số lượng có sẵn."
+          : `Còn ${activeProduct.stock} sản phẩm trong kho`;
+  const unitName = document.getElementById("selected-unit");
+  if (unitName) unitName.textContent = p.pack.split(" · ")[0];
   syncQuantity(detailQuantity());
 }
 function chooseImage(src) {
   activeImage = src;
-  const color = activeProduct.colors?.find((c) => c.image === src);
-  if (color) activeSelection.colorId = color.id;
+  // Chỉ đổi màu khi ảnh này là ảnh riêng của đúng một màu
+  // (nhiều màu dùng chung ảnh chính thì giữ nguyên màu đang chọn).
+  const colors = (activeProduct.colors || []).filter((c) => c.image === src);
+  if (colors.length === 1) activeSelection.colorId = colors[0].id;
   syncDetail();
   syncQuantity(1);
   document.getElementById("purchase-message").textContent = "";
@@ -14049,9 +14167,16 @@ function renderDetail(product) {
   activeProduct = product;
   activeSelection = selectionFor(product);
   activeImage = selectedProduct(product).image;
-  activeImages = [...new Set([product.image, ...(product.images || [])])];
-  const category = categoryLabel(product.category),
-    isPen = !!product.units;
+  activeImages = [
+    ...new Set([
+      product.image,
+      ...(product.images || []),
+      ...(product.colors || []).map((color) => color.image),
+    ]),
+  ];
+  // Mọi sản phẩm dùng chung một bố cục: chọn quy cách (nếu có), chọn màu (nếu có),
+  // số lượng, Mua ngay / Thêm vào giỏ.
+  const category = categoryLabel(product.category);
   const related = [
     ...products.filter((p) => p.id !== product.id && p.category === product.category),
     ...products.filter((p) => p.id !== product.id && p.category !== product.category),
@@ -14077,7 +14202,7 @@ function renderDetail(product) {
         </nav>
       </div>
     </section>
-    <section class="detail-top ${isPen ? "pen-detail" : ""}">
+    <section class="detail-top">
       <div class="wrap detail-layout">
         <div>
           <div class="gallery-main">
@@ -14125,19 +14250,16 @@ function renderDetail(product) {
               Thương hiệu:
               <span>${esc(product.brand)}</span>
             </div>
-            ${isPen
-              ? /* HTML */ `
-                  <div>
-                    Tình trạng:
-                    <span>${product.stock ? "Còn hàng" : "Hết hàng"}</span>
-                  </div>
-                `
-              : /* HTML */ `
-                  <div>
-                    Quy cách:
-                    <span>${esc(product.pack)}</span>
-                  </div>
-                `}
+            <div>
+              Quy cách:
+              <span id="selected-unit">${esc(product.pack)}</span>
+            </div>
+            <div>
+              Tình trạng:
+              <span class="${product.stock === 0 ? "out-of-stock" : ""}">
+                ${product.stock === 0 ? "Hết hàng" : "Còn hàng"}
+              </span>
+            </div>
           </div>
           <div
             class="detail-price"
@@ -14152,11 +14274,11 @@ function renderDetail(product) {
             </del>
           </div>
           <p class="detail-summary">${esc(product.shortDescription)}</p>
-          ${isPen
+          ${product.units?.length
             ? /* HTML */ `
                 <fieldset class="option-row">
-                  <legend class="sr-only">Đơn vị tính</legend>
-                  <span class="option-label">Đơn vị tính:</span>
+                  <legend class="sr-only">Quy cách</legend>
+                  <span class="option-label">Quy cách:</span>
                   ${product.units
                     .map(
                       (unit) => /* HTML */ `
@@ -14177,8 +14299,8 @@ function renderDetail(product) {
           ${product.colors?.length
             ? /* HTML */ `
                 <fieldset class="option-row">
-                  <legend class="sr-only">Màu mực</legend>
-                  <span class="option-label">Màu mực:</span>
+                  <legend class="sr-only">Màu sắc</legend>
+                  <span class="option-label">Màu sắc:</span>
                   ${product.colors
                     .map(
                       (color) => /* HTML */ `
@@ -14233,11 +14355,22 @@ function renderDetail(product) {
               +
             </button>
           </div>
-          ${isPen ? '<p id="stock-hint" class="muted"></p>' : ""}
+          ${product.stock !== undefined ? '<p id="stock-hint" class="muted"></p>' : ""}
           <div class="purchase-buttons">
-            ${isPen
-              ? '<button type="button" class="btn pen-add" data-purchase="add">THÊM VÀO GIỎ HÀNG</button>'
-              : '<button type="button" class="btn" data-purchase="buy">MUA NGAY</button><button type="button" class="btn light" data-purchase="add">+ Thêm vào giỏ</button>'}
+            <button
+              type="button"
+              class="btn"
+              data-purchase="buy"
+            >
+              MUA NGAY
+            </button>
+            <button
+              type="button"
+              class="btn light"
+              data-purchase="add"
+            >
+              + Thêm vào giỏ
+            </button>
           </div>
           <p
             id="purchase-message"
@@ -14274,9 +14407,16 @@ function renderDetail(product) {
             ["Danh mục", category],
             [
               "Quy cách",
-              isPen ? product.units.map((u) => u.label).join(" / ") : product.pack,
+              product.units
+                ? product.units.map((u) => u.label).join(" / ")
+                : product.pack,
             ],
-            ...(isPen ? [["Số lượng có sẵn", product.stock + " cây"]] : []),
+            ...(product.colors?.length
+              ? [["Màu sắc", product.colors.map((c) => c.label).join(", ")]]
+              : []),
+            ...(product.stock !== undefined
+              ? [["Số lượng còn", product.stock + " sản phẩm"]]
+              : []),
           ]
             .map(
               ([label, value]) => /* HTML */ `
@@ -14631,8 +14771,7 @@ document.addEventListener("click", (event) => {
     syncQuantity(1);
     document.getElementById("purchase-message").textContent =
       `Đã thêm ${quantity} ${p.pack.toLowerCase()} vào giỏ hàng.`;
-    if (purchase.dataset.purchase === "buy")
-      document.getElementById("cart-dialog").showModal();
+    if (purchase.dataset.purchase === "buy") goTo("#thanh-toan");
     else toast("Đã thêm sản phẩm vào giỏ hàng");
   }
 });
