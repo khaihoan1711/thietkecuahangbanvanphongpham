@@ -24,6 +24,16 @@ export const seedCategories: Category[] = [
   { id: "balo", label: "Balo & Hộp bút", short: "Balo, túi bút, phụ kiện", icon: "▣" },
 ];
 
+// Ảnh banner riêng của từng danh mục mẫu (public/images/products/banner-<mã>.jpg).
+// Danh mục do Admin tạo thêm chưa có ảnh riêng thì dùng banner chung.
+const CATEGORY_BANNERS = ["but", "vo-so", "giay", "dung-cu", "hoa-pham", "balo"];
+
+export function getCategoryBanner(categoryId: string) {
+  return CATEGORY_BANNERS.includes(categoryId)
+    ? `/images/products/banner-${categoryId}.jpg`
+    : "/images/products/slide-1.jpg";
+}
+
 // Sản phẩm mẫu. Sau khi website chạy, sản phẩm được đọc từ LocalStorage
 // và Admin có thể thêm, sửa, xóa (xem CatalogContext).
 export const seedProducts: Product[] = [

@@ -207,8 +207,18 @@ function renderNav() {
   navVersion = dataVersion;
 }
 
-// Các banner dùng chung một ảnh đã nhúng sẵn ở đầu trang để HTML không bị nặng thêm.
+// Banner chung: ảnh đầu tiên của slideshow, đã nhúng sẵn ở đầu trang.
 const bannerSrc = document.querySelector(".shop-banner").src;
+
+// Ảnh banner riêng của từng danh mục mẫu (nhúng sẵn trong productImages).
+// Danh mục do Admin tạo thêm chưa có ảnh riêng thì dùng banner chung.
+const CATEGORY_BANNERS = ["but", "vo-so", "giay", "dung-cu", "hoa-pham", "balo"];
+
+function categoryBannerSrc(category) {
+  return CATEGORY_BANNERS.includes(category)
+    ? imageSrc("/images/products/banner-" + category + ".jpg")
+    : bannerSrc;
+}
 
 // Vẽ các khu sản phẩm của trang chủ. Gọi lại khi Admin thay đổi dữ liệu.
 function renderHome() {
@@ -996,7 +1006,7 @@ function renderCategory(category, search) {
           <div class="category-main">
             <img
               class="category-banner"
-              src="${bannerSrc}"
+              src="${categoryBannerSrc(category)}"
               alt="Banner danh mục ${esc(label)}"
             />
             <div

@@ -57,7 +57,12 @@ for (const product of products) {
   }
 }
 
-// Chỉ ảnh sản phẩm (chưa gồm ảnh trong template) được đưa vào productImages.
+// Ảnh banner của 6 danh mục mẫu được vẽ bằng JavaScript nên cũng cần có trong productImages.
+for (const category of ["but", "vo-so", "giay", "dung-cu", "hoa-pham", "balo"]) {
+  embedImage("/images/products/banner-" + category + ".jpg");
+}
+
+// Ảnh sản phẩm và ảnh banner danh mục (chưa gồm ảnh trong template) được đưa vào productImages.
 const productImages = { ...images };
 
 function json(value) {

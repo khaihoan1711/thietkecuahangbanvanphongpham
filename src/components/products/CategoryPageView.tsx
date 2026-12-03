@@ -3,6 +3,7 @@
 import Link from "next/link";
 import CategoryListing from "@/components/products/CategoryListing";
 import { useCatalog } from "@/context/CatalogContext";
+import { getCategoryBanner } from "@/data/products";
 
 // Nội dung trang /danh-muc/[slug]: đường dẫn, tiêu đề và danh sách sản phẩm của danh mục.
 // Dữ liệu lấy từ kho chung nên danh mục và sản phẩm do Admin thêm cũng hiển thị ở đây.
@@ -89,7 +90,7 @@ export default function CategoryPageView({
         key={`${category.id}-${initialSearch}`}
         products={categoryProducts}
         initialSearch={initialSearch}
-        bannerSrc="/images/products/slide-1.jpg"
+        bannerSrc={getCategoryBanner(category.id)}
         bannerAlt={`Banner danh mục ${category.label}`}
       />
     </>
