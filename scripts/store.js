@@ -16,11 +16,14 @@ const STORAGE_KEYS = {
   favorites: "khaihoanshop-html-favorites",
   // Đánh dấu đã gán tồn kho ban đầu cho sản phẩm đã lưu (xem bên dưới)
   stockFilled: "khaihoanshop-html-stock-filled",
+  // Mã giảm giá do Admin tạo
+  vouchers: "khaihoanshop-html-vouchers",
 };
 
-// Phí vận chuyển và giảm giá mẫu, dùng chung cho giỏ hàng và thanh toán.
+// Phí giao hàng cố định cho mọi đơn. Giảm giá chỉ có khi khách nhập mã giảm giá.
 const SHIPPING_FEE = 30000;
-const DISCOUNT = 20000;
+// Đơn mẫu được tạo khi mọi đơn còn tự trừ 20.000đ: giữ nguyên để số liệu cũ không đổi.
+const SEED_ORDER_DISCOUNT = 20000;
 
 // ---------- Hàm tiện ích ----------
 
@@ -358,8 +361,8 @@ function seedOrder(id, userId, createdAt, status, lines) {
     items,
     subtotal,
     shippingFee: SHIPPING_FEE,
-    discount: DISCOUNT,
-    total: subtotal + SHIPPING_FEE - DISCOUNT,
+    discount: SEED_ORDER_DISCOUNT,
+    total: subtotal + SHIPPING_FEE - SEED_ORDER_DISCOUNT,
     status,
     createdAt,
   };
@@ -1090,4 +1093,137 @@ function getProductSales(start = REVENUE_START) {
   return [...byProduct.values()].sort(
     (a, b) => b.sold - a.sold || b.revenue - a.revenue || b.pending - a.pending,
   );
+}
+
+// ---------- Mã giảm giá (bản chép tay của src/lib/vouchers.ts) ----------
+
+// Mã đặc biệt: giảm 30% cho đơn hàng đầu tiên của mỗi tài khoản (Admin không xóa được).
+const FIRST_ORDER_CODE = "CHUSHOPDEPTRAI";
+const FIRST_ORDER_PERCENT = 30;
+
+// Mã do Admin tạo giảm một số tiền trong khoảng này.
+const VOUCHER_MIN = 20000;
+const VOUCHER_MAX = 30000;
+
+const seedVouchers = [
+  { code: "KHAIHOAN20", amount: 20000, createdAt: "2026-11-01T08:00:00.000Z" },
+  { code: "KHAIHOAN30", amount: 30000, createdAt: "2026-11-01T08:00:00.000Z" },
+];
+
+let vouchers = loadList(STORAGE_KEYS.vouchers, seedVouchers);
+
+// Khách gõ chữ thường hoặc có dấu cách vẫn nhận: "  khaihoan20 " -> "KHAIHOAN20".
+function normalizeCode(code) {
+  return String(code || "")
+    .trim()
+    .toUpperCase();
+}
+
+// Tài khoản chưa có đơn nào (không tính đơn đã hủy) thì đơn sắp đặt là đơn đầu tiên.
+function isFirstOrder(user) {
+  return !orders.some(
+    (order) =>
+      order.status !== "cancelled" &&
+      (order.userId === user.id || order.customer.email === user.email),
+  );
+}
+
+// Kiểm tra mã khách nhập và tính số tiền được giảm (không vượt quá tiền hàng).
+// Trả về { ok: true, code, discount, description } hoặc { ok: false, message }.
+function applyVoucher(rawCode, subtotal) {
+  const code = normalizeCode(rawCode);
+  const user = currentUser();
+
+  if (!code) {
+    return { ok: false, message: "Vui lòng nhập mã giảm giá." };
+  }
+
+  if (code === FIRST_ORDER_CODE) {
+    if (!user) {
+      return {
+        ok: false,
+        message: "Mã này dành cho đơn đầu tiên của tài khoản: vui lòng đăng nhập.",
+      };
+    }
+
+    if (!isFirstOrder(user)) {
+      return {
+        ok: false,
+        message: "Mã này chỉ dùng cho đơn hàng đầu tiên của tài khoản.",
+      };
+    }
+
+    return {
+      ok: true,
+      code,
+      discount: Math.round((subtotal * FIRST_ORDER_PERCENT) / 100),
+      description: "Giảm " + FIRST_ORDER_PERCENT + "% cho đơn đầu tiên",
+    };
+  }
+
+  const voucher = vouchers.find((item) => item.code === code);
+
+  if (!voucher) {
+    return { ok: false, message: "Mã giảm giá không tồn tại hoặc đã hết hạn." };
+  }
+
+  return {
+    ok: true,
+    code,
+    discount: Math.min(voucher.amount, subtotal),
+    description: "Giảm " + money(voucher.amount),
+  };
+}
+
+function addVoucher(rawCode, amount) {
+  const code = normalizeCode(rawCode);
+
+  if (!/^[A-Z0-9]{4,20}$/.test(code)) {
+    return {
+      ok: false,
+      message: "Mã gồm 4–20 ký tự, chỉ dùng chữ không dấu và số (ví dụ: GIAM25K).",
+    };
+  }
+
+  if (code === FIRST_ORDER_CODE || vouchers.some((item) => item.code === code)) {
+    return { ok: false, message: "Mã này đã tồn tại." };
+  }
+
+  if (!Number.isInteger(amount) || amount < VOUCHER_MIN || amount > VOUCHER_MAX) {
+    return {
+      ok: false,
+      message:
+        "Số tiền giảm phải từ " +
+        money(VOUCHER_MIN) +
+        " đến " +
+        money(VOUCHER_MAX) +
+        ".",
+    };
+  }
+
+  vouchers = [{ code, amount, createdAt: new Date().toISOString() }, ...vouchers];
+  commit(STORAGE_KEYS.vouchers, vouchers);
+
+  return { ok: true };
+}
+
+function deleteVoucher(code) {
+  vouchers = vouchers.filter((item) => item.code !== code);
+  commit(STORAGE_KEYS.vouchers, vouchers);
+}
+
+// ---------- Khôi phục dữ liệu mẫu (nút trên trang Tổng quan của Admin) ----------
+
+function resetAllData() {
+  products = clone(seedProducts);
+  categories = clone(seedCategories);
+  users = clone(seedUsers);
+  orders = clone(seedOrders);
+  vouchers = clone(seedVouchers);
+  commit(STORAGE_KEYS.products, products);
+  commit(STORAGE_KEYS.categories, categories);
+  commit(STORAGE_KEYS.users, users);
+  commit(STORAGE_KEYS.orders, orders);
+  commit(STORAGE_KEYS.vouchers, vouchers);
+  logoutUser();
 }

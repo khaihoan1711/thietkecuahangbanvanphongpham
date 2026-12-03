@@ -1,13 +1,13 @@
-// Sample values for now. Used by both the cart page and the checkout page.
+// Phí giao hàng cố định cho mọi đơn. Dùng ở trang giỏ hàng và trang thanh toán.
 export const SHIPPING_FEE = 30000;
-export const DISCOUNT = 20000;
 
-// Tạm tính, and Tổng cộng = subtotal + shipping - discount
-export function calculateTotals(subtotal: number) {
+// Tạm tính, phí giao và Tổng cộng = tạm tính + phí giao − giảm giá.
+// Giảm giá chỉ có khi khách nhập mã giảm giá hợp lệ ở trang thanh toán.
+export function calculateTotals(subtotal: number, discount = 0) {
   return {
     subtotal,
     shipping: SHIPPING_FEE,
-    discount: DISCOUNT,
-    total: subtotal + SHIPPING_FEE - DISCOUNT,
+    discount,
+    total: subtotal + SHIPPING_FEE - discount,
   };
 }

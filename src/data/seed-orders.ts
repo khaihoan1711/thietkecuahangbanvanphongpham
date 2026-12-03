@@ -44,7 +44,8 @@ function makeOrder(
 
   const items = lines.map(toItem);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const totals = calculateTotals(subtotal);
+  // Đơn mẫu được tạo khi mọi đơn còn tự trừ 20.000đ: giữ nguyên để số liệu cũ không đổi.
+  const totals = calculateTotals(subtotal, 20000);
 
   return {
     id,

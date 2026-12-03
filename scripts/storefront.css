@@ -397,3 +397,85 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
 .pre-line {
   white-space: pre-line;
 }
+/* ---------- Mã giảm giá ---------- */
+.voucher-box {
+  margin: 14px 0 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.voucher-box label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.voucher-row {
+  display: flex;
+  gap: 8px;
+}
+.voucher-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-transform: uppercase;
+}
+.voucher-row .btn {
+  min-height: 44px;
+  padding: 0 16px;
+}
+.voucher-status {
+  margin: 6px 0 0;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.voucher-status:empty {
+  display: none;
+}
+.first-order-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border: 1px dashed var(--primary);
+  border-radius: 12px;
+  background: #e6f2ff80;
+}
+.first-order-hint p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.first-order-hint b {
+  color: var(--primary);
+}
+.first-order-hint[hidden] {
+  display: none;
+}
+.voucher-form {
+  display: grid;
+  grid-template-columns: 1fr 220px auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.voucher-form .form-error {
+  grid-column: 1 / -1;
+}
+.system-row td {
+  background: #e6f2ff66;
+}
+@media (max-width: 700px) {
+  .voucher-form {
+    grid-template-columns: 1fr;
+  }
+}
+/* Các phần được ẩn/hiện bằng thuộc tính hidden (nút Áp dụng/Bỏ mã, dòng giảm giá) */
+.voucher-row [hidden],
+.order-totals [hidden] {
+  display: none;
+}

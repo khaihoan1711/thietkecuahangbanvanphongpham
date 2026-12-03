@@ -92,9 +92,21 @@ export interface Order {
   subtotal: number;
   shippingFee: number;
   discount: number;
+  // Mã giảm giá khách đã nhập (nếu có)
+  voucher?: string;
   total: number;
   status: OrderStatus;
   // Thời điểm đặt hàng, định dạng ISO
+  createdAt: string;
+}
+
+// ---------- Mã giảm giá ----------
+
+// Mã giảm giá do Admin tạo: giảm một số tiền cố định (20.000đ – 30.000đ) cho đơn hàng.
+export interface Voucher {
+  // Mã khách nhập, chữ in hoa và số, ví dụ "KHAIHOAN20"
+  code: string;
+  amount: number;
   createdAt: string;
 }
 

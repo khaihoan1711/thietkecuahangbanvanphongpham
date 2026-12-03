@@ -6,6 +6,7 @@ import { CatalogProvider } from "@/context/CatalogContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { OrderProvider } from "@/context/OrderContext";
 import { ToastProvider } from "@/context/ToastContext";
+import { VoucherProvider } from "@/context/VoucherContext";
 
 export const metadata: Metadata = {
   title: "KhaiHoanShop — Văn phòng phẩm & dụng cụ học tập",
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AuthProvider>
               <OrderProvider>
                 <CartProvider>
-                  <FavoritesProvider>{children}</FavoritesProvider>
+                  <FavoritesProvider>
+                    <VoucherProvider>{children}</VoucherProvider>
+                  </FavoritesProvider>
                 </CartProvider>
               </OrderProvider>
             </AuthProvider>

@@ -848,6 +848,96 @@ formHandlers.password = (form) => {
 // Mã đơn hàng vừa đặt (sau khi đặt, giỏ hàng được làm trống)
 let placedOrderId = null;
 
+// Mã giảm giá đang áp dụng ở trang thanh toán (null: chưa dùng mã).
+let checkoutVoucher = null;
+
+// Tổng tiền của giỏ hàng kèm mã đang áp dụng. Tính lại mỗi lần, vì giỏ hàng
+// hoặc tài khoản có thể đã thay đổi. voucher: kết quả kiểm tra mã (hoặc null).
+function checkoutTotals(lines) {
+  const subtotal = calculateTotals(lines).subtotal;
+  const voucher = checkoutVoucher ? applyVoucher(checkoutVoucher, subtotal) : null;
+
+  return {
+    ...calculateTotals(lines, voucher && voucher.ok ? voucher.discount : 0),
+    voucher,
+  };
+}
+
+// Cập nhật số tiền trên trang thanh toán mà không vẽ lại cả trang
+// (giữ nguyên những gì khách đã nhập trong form).
+function refreshCheckoutTotals() {
+  const totals = checkoutTotals(cartLines());
+  const discountRow = document.getElementById("checkout-discount-row");
+
+  if (!discountRow) {
+    return;
+  }
+
+  discountRow.hidden = totals.discount === 0;
+  document.getElementById("checkout-discount-label").textContent =
+    "Giảm giá" +
+    (totals.voucher && totals.voucher.ok ? " (" + totals.voucher.code + ")" : "");
+  document.getElementById("checkout-discount").textContent =
+    "−" + money(totals.discount);
+  document.getElementById("checkout-total").textContent = money(totals.total);
+  document.querySelector(".bank-qr-slot").innerHTML = bankQrHtml(totals.total);
+
+  const status = document.getElementById("voucher-status");
+  const applied = Boolean(totals.voucher && totals.voucher.ok);
+
+  status.textContent = applied
+    ? "Đã áp dụng " + totals.voucher.code + ": " + totals.voucher.description
+    : "";
+  document.querySelector('[data-action="apply-voucher"]').hidden = applied;
+  document.querySelector('[data-action="remove-voucher"]').hidden = !applied;
+
+  const hint = document.getElementById("first-order-hint");
+
+  if (hint) {
+    hint.hidden = checkoutVoucher === FIRST_ORDER_CODE;
+  }
+}
+
+function applyCheckoutVoucher(code) {
+  const lines = cartLines();
+  const result = applyVoucher(code, calculateTotals(lines).subtotal);
+  const error = document.getElementById("voucher-error");
+
+  if (!result.ok) {
+    error.textContent = result.message;
+    return;
+  }
+
+  error.textContent = "";
+  checkoutVoucher = result.code;
+  document.getElementById("voucher-input").value = result.code;
+  refreshCheckoutTotals();
+  toast("Đã áp dụng mã " + result.code + ": " + result.description + ".");
+}
+
+actions["apply-voucher"] = () => {
+  applyCheckoutVoucher(document.getElementById("voucher-input").value);
+};
+
+actions["use-first-order-code"] = () => {
+  applyCheckoutVoucher(FIRST_ORDER_CODE);
+};
+
+actions["remove-voucher"] = () => {
+  checkoutVoucher = null;
+  document.getElementById("voucher-input").value = "";
+  document.getElementById("voucher-error").textContent = "";
+  refreshCheckoutTotals();
+};
+
+// Enter trong ô mã giảm giá chỉ áp dụng mã, không gửi đơn hàng.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.id === "voucher-input") {
+    event.preventDefault();
+    applyCheckoutVoucher(event.target.value);
+  }
+});
+
 // Khung chuyển khoản ngân hàng (BANK và vietQrImage nằm trong scripts/vietqr.js).
 // - Chưa đặt hàng (chưa có mã đơn): chỉ hiện thông tin tài khoản, chưa có mã QR,
 //   để khách không chuyển tiền thiếu mã đơn.
@@ -988,7 +1078,7 @@ function renderCheckoutPage() {
   // Khách vãng lai, hoặc đã đăng nhập nhưng sổ địa chỉ trống: nhập địa chỉ.
   const user = currentUser();
   const savedAddresses = (user && user.addresses) || [];
-  const totals = calculateTotals(lines);
+  const totals = checkoutTotals(lines);
   let shippingHtml;
 
   if (user && savedAddresses.length > 0) {
@@ -1111,12 +1201,84 @@ function renderCheckoutPage() {
               </label>
               <div class="bank-qr-slot">${bankQrHtml(totals.total)}</div>
             </fieldset>
+            ${!user || isFirstOrder(user)
+              ? /* HTML */ `
+                  <div
+                    class="first-order-hint"
+                    id="first-order-hint"
+                    ${checkoutVoucher === FIRST_ORDER_CODE ? "hidden" : ""}
+                  >
+                    <div>
+                      <strong>
+                        🎁 Ưu đãi đơn đầu tiên: giảm ${FIRST_ORDER_PERCENT}%
+                      </strong>
+                      <p>
+                        Nhập mã
+                        <b>${FIRST_ORDER_CODE}</b>
+                        ${user
+                          ? "cho đơn hàng đầu tiên của tài khoản."
+                          : "— cần đăng nhập, áp dụng cho đơn đầu tiên của tài khoản."}
+                      </p>
+                    </div>
+                    ${user
+                      ? '<button type="button" class="btn" data-action="use-first-order-code">Dùng mã này</button>'
+                      : '<a href="#" class="btn light" data-login>Đăng nhập</a>'}
+                  </div>
+                `
+              : ""}
           </div>
           <aside class="panel checkout-summary">
             <h2>Đơn hàng của bạn</h2>
             <ul class="summary-items">
               ${summaryItems}
             </ul>
+            <div class="voucher-box">
+              <label for="voucher-input">Mã giảm giá</label>
+              <div class="voucher-row">
+                <input
+                  id="voucher-input"
+                  type="text"
+                  placeholder="Nhập mã"
+                  value="${esc(checkoutVoucher || "")}"
+                  autocomplete="off"
+                />
+                <button
+                  type="button"
+                  class="btn"
+                  data-action="apply-voucher"
+                  ${totals.voucher && totals.voucher.ok ? "hidden" : ""}
+                >
+                  Áp dụng
+                </button>
+                <button
+                  type="button"
+                  class="btn light"
+                  data-action="remove-voucher"
+                  ${totals.voucher && totals.voucher.ok ? "" : "hidden"}
+                >
+                  Bỏ mã
+                </button>
+              </div>
+              <p
+                class="field-error"
+                id="voucher-error"
+              >
+                ${totals.voucher && !totals.voucher.ok
+                  ? esc(totals.voucher.message)
+                  : ""}
+              </p>
+              <p
+                class="voucher-status"
+                id="voucher-status"
+              >
+                ${totals.voucher && totals.voucher.ok
+                  ? "Đã áp dụng " +
+                    esc(totals.voucher.code) +
+                    ": " +
+                    esc(totals.voucher.description)
+                  : ""}
+              </p>
+            </div>
             <dl class="order-totals">
               <div>
                 <dt>Tạm tính</dt>
@@ -1126,13 +1288,21 @@ function renderCheckoutPage() {
                 <dt>Phí vận chuyển</dt>
                 <dd>${money(totals.shipping)}</dd>
               </div>
-              <div>
-                <dt>Giảm giá</dt>
-                <dd>−${money(totals.discount)}</dd>
+              <div
+                id="checkout-discount-row"
+                ${totals.discount === 0 ? "hidden" : ""}
+              >
+                <dt id="checkout-discount-label">
+                  Giảm
+                  giá${totals.voucher && totals.voucher.ok
+                    ? " (" + esc(totals.voucher.code) + ")"
+                    : ""}
+                </dt>
+                <dd id="checkout-discount">−${money(totals.discount)}</dd>
               </div>
               <div class="grand">
                 <dt>Tổng cộng</dt>
-                <dd>${money(totals.total)}</dd>
+                <dd id="checkout-total">${money(totals.total)}</dd>
               </div>
             </dl>
             <p
@@ -1228,7 +1398,15 @@ formHandlers.checkout = (form) => {
   errorLine.textContent = "";
 
   const lines = cartLines();
-  const totals = calculateTotals(lines);
+  const totals = checkoutTotals(lines);
+
+  // Mã đã áp dụng nhưng không còn hợp lệ (ví dụ vừa đăng xuất): không cho đặt hàng.
+  if (totals.voucher && !totals.voucher.ok) {
+    document.getElementById("voucher-error").textContent = totals.voucher.message;
+    errorLine.textContent =
+      "Mã giảm giá không còn dùng được. Hãy bỏ mã hoặc nhập mã khác.";
+    return;
+  }
 
   // Tạo đơn hàng (lưu trong LocalStorage) rồi làm trống giỏ hàng.
   const order = placeOrder({
@@ -1249,8 +1427,11 @@ formHandlers.checkout = (form) => {
     subtotal: totals.subtotal,
     shippingFee: totals.shipping,
     discount: totals.discount,
+    voucher: totals.voucher && totals.voucher.ok ? totals.voucher.code : undefined,
     total: totals.total,
   });
+
+  checkoutVoucher = null;
 
   clearCart();
   placedOrderId = order.id;

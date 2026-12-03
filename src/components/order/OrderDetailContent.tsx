@@ -33,7 +33,10 @@ export default function OrderDetailContent({ order }: { order: Order }) {
   const totalRows = [
     ["Tạm tính", formatVND(order.subtotal)],
     ["Phí vận chuyển", formatVND(order.shippingFee)],
-    ["Giảm giá", `−${formatVND(order.discount)}`],
+    [
+      order.voucher ? `Giảm giá (mã ${order.voucher})` : "Giảm giá",
+      `−${formatVND(order.discount)}`,
+    ],
   ];
 
   return (

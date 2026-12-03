@@ -456,7 +456,9 @@ function orderDetailHtml(order) {
         <dd>${money(order.shippingFee)}</dd>
       </div>
       <div>
-        <dt>Giảm giá</dt>
+        <dt>
+          ${order.voucher ? "Giảm giá (mã " + esc(order.voucher) + ")" : "Giảm giá"}
+        </dt>
         <dd>−${money(order.discount)}</dd>
       </div>
       <div class="grand">

@@ -11,6 +11,7 @@ import { ADMIN_CANNOT_BUY, useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { useOrders } from "@/context/OrderContext";
 import { useToast } from "@/context/ToastContext";
+import { useVouchers } from "@/context/VoucherContext";
 import { calculateTotals } from "@/data/cart";
 import { isProvince } from "@/data/provinces";
 import {
@@ -25,6 +26,12 @@ import { formatVND } from "@/lib/format";
 import { cartKey } from "@/lib/product-options";
 import { getCartLines, toOrderItems } from "@/lib/cart-lines";
 import { isValidEmail } from "@/lib/validation";
+import {
+  applyVoucher,
+  FIRST_ORDER_CODE,
+  FIRST_ORDER_PERCENT,
+  isFirstOrder,
+} from "@/lib/vouchers";
 import type { Order } from "@/types/store";
 
 type Errors = AddressErrors & { email?: string };
@@ -42,7 +49,8 @@ export default function CheckoutView() {
   const { items, isReady, clearCart } = useCart();
   const { products } = useCatalog();
   const { currentUser, isAdmin, saveAddress } = useAuth();
-  const { placeOrder } = useOrders();
+  const { orders, placeOrder } = useOrders();
+  const { vouchers } = useVouchers();
   const { showToast } = useToast();
   // Địa chỉ nhập tay: khách chưa đăng nhập, hoặc đã đăng nhập nhưng sổ địa chỉ còn trống
   const [form, setForm] = useState<AddressForm>(emptyAddress);
@@ -51,6 +59,10 @@ export default function CheckoutView() {
   const [errors, setErrors] = useState<Errors>({});
   // Địa chỉ được chọn trong sổ địa chỉ (null: địa chỉ mặc định)
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Mã giảm giá: chữ khách đang gõ, mã đã áp dụng và lỗi khi áp dụng
+  const [voucherInput, setVoucherInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [voucherError, setVoucherError] = useState("");
   const [payment, setPayment] = useState<"cod" | "bank">("cod");
   // Đơn hàng vừa đặt (sau khi đặt, giỏ hàng được làm trống)
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
@@ -153,9 +165,35 @@ export default function CheckoutView() {
     );
   }
 
-  const { subtotal, shipping, discount, total } = calculateTotals(
-    lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0),
+  const itemsTotal = lines.reduce(
+    (sum, line) => sum + line.product.price * line.quantity,
+    0,
   );
+  // Tính lại mã đã áp dụng mỗi lần vẽ, vì giỏ hàng hoặc tài khoản có thể đã thay đổi.
+  const voucher = appliedCode
+    ? applyVoucher(appliedCode, itemsTotal, vouchers, currentUser, orders)
+    : null;
+  const { subtotal, shipping, discount, total } = calculateTotals(
+    itemsTotal,
+    voucher?.ok ? voucher.discount : 0,
+  );
+  // Gợi ý mã đơn đầu tiên: khách chưa đăng nhập, hoặc tài khoản chưa có đơn nào.
+  const showFirstOrderHint = !currentUser || isFirstOrder(currentUser, orders);
+
+  // Áp dụng một mã (khách gõ, hoặc bấm "Dùng mã này").
+  function applyCode(code: string) {
+    const result = applyVoucher(code, itemsTotal, vouchers, currentUser, orders);
+
+    if (!result.ok) {
+      setVoucherError(result.message);
+      return;
+    }
+
+    setAppliedCode(result.code);
+    setVoucherInput(result.code);
+    setVoucherError("");
+    showToast(`Đã áp dụng mã ${result.code}: ${result.description}.`);
+  }
 
   // Sổ địa chỉ của tài khoản. Địa chỉ có tỉnh cũ (trước sáp nhập) phải sửa lại mới chọn được.
   const savedAddresses = currentUser?.addresses ?? [];
@@ -172,6 +210,13 @@ export default function CheckoutView() {
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+
+    // Mã đã áp dụng nhưng không còn hợp lệ (ví dụ vừa đăng xuất): không cho đặt hàng.
+    if (voucher && !voucher.ok) {
+      setVoucherError(voucher.message);
+      document.getElementById("voucher-code")?.focus();
+      return;
+    }
 
     let customer: Order["customer"];
     let shippingAddress: Order["shipping"];
@@ -237,6 +282,7 @@ export default function CheckoutView() {
       subtotal,
       shippingFee: shipping,
       discount,
+      voucher: voucher?.ok ? voucher.code : undefined,
       total,
     });
 
@@ -253,7 +299,10 @@ export default function CheckoutView() {
   const summaryRows = [
     { label: "Tạm tính", value: formatVND(subtotal) },
     { label: "Phí vận chuyển", value: formatVND(shipping) },
-    { label: "Giảm giá", value: `−${formatVND(discount)}` },
+    // Chỉ hiện dòng giảm giá khi có mã hợp lệ
+    ...(discount > 0
+      ? [{ label: `Giảm giá (${appliedCode})`, value: `−${formatVND(discount)}` }]
+      : []),
   ];
 
   return (
@@ -404,6 +453,38 @@ export default function CheckoutView() {
           </div>
           {payment === "bank" && <BankTransferQR amount={total} />}
         </fieldset>
+
+        {showFirstOrderHint && appliedCode !== FIRST_ORDER_CODE && (
+          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-primary bg-primary-soft/50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-bold text-navy">
+                🎁 Ưu đãi đơn đầu tiên: giảm {FIRST_ORDER_PERCENT}%
+              </p>
+              <p className="text-sm text-ink-muted">
+                Nhập mã <strong className="text-primary">{FIRST_ORDER_CODE}</strong>{" "}
+                {currentUser
+                  ? "cho đơn hàng đầu tiên của tài khoản."
+                  : "— cần đăng nhập, áp dụng cho đơn đầu tiên của tài khoản."}
+              </p>
+            </div>
+            {currentUser ? (
+              <button
+                type="button"
+                onClick={() => applyCode(FIRST_ORDER_CODE)}
+                className={`${btnBase} ${btnPrimary} shrink-0`}
+              >
+                Dùng mã này
+              </button>
+            ) : (
+              <Link
+                href="/dang-nhap?next=/thanh-toan"
+                className={`${btnBase} shrink-0 border-primary bg-white text-primary hover:bg-primary-soft`}
+              >
+                Đăng nhập
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       <aside
@@ -433,7 +514,76 @@ export default function CheckoutView() {
           ))}
         </ul>
 
-        <dl className="mt-2 space-y-3 border-t border-line pt-4">
+        <div className="mt-2 border-t border-line pt-4">
+          <label
+            htmlFor="voucher-code"
+            className="mb-2 block font-medium text-ink"
+          >
+            Mã giảm giá
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="voucher-code"
+              value={voucherInput}
+              onChange={(event) => {
+                setVoucherInput(event.target.value.toUpperCase());
+                setVoucherError("");
+              }}
+              onKeyDown={(event) => {
+                // Enter trong ô mã chỉ áp dụng mã, không gửi đơn hàng
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  applyCode(voucherInput);
+                }
+              }}
+              placeholder="Nhập mã"
+              aria-invalid={voucherError ? true : undefined}
+              aria-describedby={voucherError ? "voucher-error" : undefined}
+              className={`h-11 min-w-0 flex-1 rounded-lg border bg-white px-3 uppercase text-ink focus:outline-none focus:ring-[3px] ${
+                voucherError
+                  ? "border-danger focus:ring-danger/20"
+                  : "border-line focus:border-primary focus:ring-primary-soft"
+              }`}
+            />
+            {appliedCode ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedCode(null);
+                  setVoucherInput("");
+                  setVoucherError("");
+                }}
+                className="h-11 shrink-0 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-surface"
+              >
+                Bỏ mã
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => applyCode(voucherInput)}
+                className="h-11 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark"
+              >
+                Áp dụng
+              </button>
+            )}
+          </div>
+          {voucherError && (
+            <p
+              id="voucher-error"
+              role="alert"
+              className="mt-1.5 text-sm text-danger"
+            >
+              {voucherError}
+            </p>
+          )}
+          {voucher?.ok && (
+            <p className="mt-1.5 text-sm font-medium text-primary">
+              Đã áp dụng {voucher.code}: {voucher.description}
+            </p>
+          )}
+        </div>
+
+        <dl className="mt-4 space-y-3 border-t border-line pt-4">
           {summaryRows.map((row) => (
             <div
               key={row.label}

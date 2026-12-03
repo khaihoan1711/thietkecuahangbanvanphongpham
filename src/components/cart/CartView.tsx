@@ -110,7 +110,7 @@ export default function CartView() {
         </Link>
       </div>
     );
-  const { subtotal, shipping, discount, total } = calculateTotals(
+  const { subtotal, shipping, total } = calculateTotals(
     lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0),
   );
 
@@ -135,9 +135,8 @@ export default function CartView() {
             <dt className="text-ink-muted">Phí vận chuyển</dt>
             <dd className="font-semibold">{formatVND(shipping)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-ink-muted">Giảm giá</dt>
-            <dd className="font-semibold text-primary">−{formatVND(discount)}</dd>
+          <div className="text-xs text-ink-muted">
+            Có mã giảm giá? Nhập ở bước thanh toán.
           </div>
           <div className="flex justify-between border-t border-line pt-4 text-lg">
             <dt className="font-bold">Tổng cộng</dt>

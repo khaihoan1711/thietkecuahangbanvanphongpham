@@ -14,6 +14,7 @@ const adminSections = [
   { id: "danh-muc", label: "Danh mục", icon: "☰", href: "#quan-tri/danh-muc" },
   { id: "don-hang", label: "Đơn hàng", icon: "▣", href: "#quan-tri/don-hang" },
   { id: "nguoi-dung", label: "Người dùng", icon: "☺", href: "#quan-tri/nguoi-dung" },
+  { id: "ma-giam-gia", label: "Mã giảm giá", icon: "%", href: "#quan-tri/ma-giam-gia" },
   { id: "thong-ke", label: "Thống kê", icon: "★", href: "#quan-tri/thong-ke" },
 ];
 
@@ -177,6 +178,7 @@ function adminSectionHtml(sectionId) {
   if (sectionId === "don-hang") return ordersSectionHtml();
   if (sectionId === "nguoi-dung") return usersSectionHtml();
   if (sectionId === "thong-ke") return salesStatsHtml();
+  if (sectionId === "ma-giam-gia") return vouchersSectionHtml();
 
   return dashboardHtml();
 }
@@ -842,6 +844,125 @@ function salesStatsHtml() {
     </div>
   `;
 }
+
+// ---------- Mã giảm giá ----------
+
+// Số đơn (không tính đơn đã hủy) đã dùng một mã.
+function voucherUsedCount(code) {
+  return orders.filter(
+    (order) => order.voucher === code && order.status !== "cancelled",
+  ).length;
+}
+
+// Trang "Mã giảm giá": thêm hoặc xóa mã giảm 20.000đ – 30.000đ.
+// Mã giảm 30% cho đơn đầu tiên là mã hệ thống, luôn có và không xóa được.
+function vouchersSectionHtml() {
+  const rows =
+    /* HTML */ `
+      <tr class="system-row">
+        <td><b>${FIRST_ORDER_CODE}</b></td>
+        <td>Giảm ${FIRST_ORDER_PERCENT}% cho đơn đầu tiên của tài khoản</td>
+        <td class="muted">Mã hệ thống</td>
+        <td>${voucherUsedCount(FIRST_ORDER_CODE)} đơn</td>
+        <td class="muted">Không xóa được</td>
+      </tr>
+    ` +
+    vouchers
+      .map(
+        (voucher) => /* HTML */ `
+          <tr>
+            <td><b>${esc(voucher.code)}</b></td>
+            <td>Giảm ${money(voucher.amount)}</td>
+            <td>${formatDate(voucher.createdAt)}</td>
+            <td>${voucherUsedCount(voucher.code)} đơn</td>
+            <td>
+              <button
+                type="button"
+                class="btn light small danger-text"
+                data-action="voucher-delete"
+                data-code="${esc(voucher.code)}"
+              >
+                Xóa
+              </button>
+            </td>
+          </tr>
+        `,
+      )
+      .join("");
+
+  return /* HTML */ `
+    ${pageHeaderHtml(
+      "Mã giảm giá",
+      "Khách nhập mã ở trang thanh toán. Mã do Admin tạo giảm từ " +
+        money(VOUCHER_MIN) +
+        " đến " +
+        money(VOUCHER_MAX) +
+        " cho mỗi đơn.",
+    )}
+    <form
+      class="panel voucher-form"
+      data-form="voucher-add"
+      novalidate
+    >
+      ${fieldHtml({
+        name: "code",
+        label: "Mã giảm giá",
+        placeholder: "Ví dụ: GIAM25K",
+      })}
+      ${fieldHtml({
+        name: "amount",
+        label: "Số tiền giảm (đ)",
+        type: "number",
+        value: String(VOUCHER_MIN),
+        min: VOUCHER_MIN,
+      })}
+      <button
+        class="btn"
+        type="submit"
+      >
+        + Thêm mã
+      </button>
+      <p
+        class="form-error"
+        data-form-error
+        role="alert"
+      ></p>
+    </form>
+    ${tableHtml(["Mã", "Ưu đãi", "Ngày tạo", "Đã dùng", ""], rows, vouchers.length + 1)}
+  `;
+}
+
+formHandlers["voucher-add"] = (form) => {
+  const values = readForm(form);
+  const result = addVoucher(values.code, Number(values.amount));
+
+  if (!result.ok) {
+    form.querySelector("[data-form-error]").textContent = result.message;
+    return;
+  }
+
+  rerenderAdmin();
+  toast("Đã thêm mã giảm giá.");
+};
+
+actions["voucher-delete"] = (button) => {
+  const code = button.dataset.code;
+
+  confirmDialog({
+    title: "Xóa mã giảm giá",
+    message:
+      "Xóa mã " +
+      code +
+      "? Khách sẽ không dùng được mã này nữa. Đơn hàng đã đặt không bị ảnh hưởng.",
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      deleteVoucher(code);
+      rerenderAdmin();
+      toast("Đã xóa mã giảm giá.");
+    },
+  });
+};
 
 // ---------- Quản lý sản phẩm ----------
 

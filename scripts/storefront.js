@@ -439,7 +439,8 @@ function cartLines() {
 }
 
 // Tạm tính, phí vận chuyển, giảm giá và tổng cộng của một danh sách dòng giỏ hàng.
-function calculateTotals(lines) {
+// Tổng cộng = tạm tính + phí giao − giảm giá (giảm giá chỉ có khi khách nhập mã hợp lệ).
+function calculateTotals(lines, discount = 0) {
   const subtotal = lines.reduce(
     (sum, line) => sum + line.product.price * line.quantity,
     0,
@@ -448,8 +449,8 @@ function calculateTotals(lines) {
   return {
     subtotal,
     shipping: SHIPPING_FEE,
-    discount: DISCOUNT,
-    total: subtotal + SHIPPING_FEE - DISCOUNT,
+    discount,
+    total: subtotal + SHIPPING_FEE - discount,
   };
 }
 
