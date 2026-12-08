@@ -1936,6 +1936,271 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
   font-weight: 600;
 }
 
+/* ---------- Đã bán, số sao và đánh giá sản phẩm ---------- */
+.stars {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #d1d5db;
+  font-size: 14px;
+}
+.stars-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: #f8b931;
+}
+.stars.large {
+  font-size: 24px;
+  margin-top: 8px;
+}
+.pack-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.pack-row .pack {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pack-row .sold {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.card .prices {
+  margin-bottom: 6px;
+}
+.card-rating {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.detail-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 10px 0 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.detail-rating button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.detail-rating button:hover .link {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.detail-rating strong {
+  color: var(--dark);
+}
+.reviews {
+  margin-bottom: 40px;
+  scroll-margin-top: 90px;
+}
+.review-summary {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.review-score {
+  text-align: center;
+}
+.review-score p {
+  margin: 0;
+  font-size: 46px;
+  font-weight: bold;
+  line-height: 1.1;
+  color: var(--dark);
+}
+.detail-panel .review-score p {
+  color: var(--dark);
+}
+.review-score small {
+  font-size: 20px;
+  color: var(--muted);
+}
+.review-score > span:last-child {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.review-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.review-bars li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.review-bars li > span:first-child {
+  width: 40px;
+}
+.review-bars li > span:last-child {
+  width: 32px;
+  text-align: right;
+}
+.review-bars .bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: #f1f4f8;
+  overflow: hidden;
+}
+.review-bars .bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #f8b931;
+}
+.review-notice {
+  margin: 24px 0 0;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #f5f7fa;
+  font-size: 14px;
+}
+.detail-panel .review-notice {
+  line-height: 1.6;
+}
+.review-notice a {
+  color: var(--primary);
+  font-weight: bold;
+}
+.review-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #eef6ff;
+}
+.detail-panel .review-form-title {
+  margin: 0;
+  font-weight: bold;
+  color: var(--dark);
+}
+.star-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.star-picker button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 30px;
+  line-height: 1;
+  color: #d1d5db;
+  cursor: pointer;
+}
+.star-picker button.on {
+  color: #f8b931;
+}
+.star-label {
+  margin-left: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.review-form label {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.review-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.review-form textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.review-submit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--primary);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.review-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.review-list li {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.review-list li:last-child {
+  border: 0;
+}
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.review-head .muted {
+  font-size: 12px;
+}
+.detail-panel .review-bought {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--primary);
+  line-height: 1.4;
+}
+.detail-panel .review-text {
+  margin: 8px 0 0;
+  color: inherit;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+@media (max-width: 760px) {
+  .review-summary {
+    grid-template-columns: 1fr;
+  }
+}
+.detail-panel .review-form .form-error {
+  color: #b91c1c;
+  line-height: 1.5;
+}
+
 /* ============================================================
    Giao diện cho: thanh tài khoản, hộp thoại, form, trang tài khoản,
    thanh toán, đơn hàng và khu quản trị.
@@ -8288,6 +8553,8 @@ const STORAGE_KEYS = {
   stockFilled: "khaihoanshop-html-stock-filled",
   // Mã giảm giá do Admin tạo
   vouchers: "khaihoanshop-html-vouchers",
+  // Đánh giá sản phẩm của khách
+  reviews: "khaihoanshop-html-reviews",
 };
 
 // Phí giao hàng cố định cho mọi đơn. Giảm giá chỉ có khi khách nhập mã giảm giá.
@@ -9492,6 +9759,149 @@ function deleteVoucher(code) {
   commit(STORAGE_KEYS.vouchers, vouchers);
 }
 
+// ---------- Đánh giá sản phẩm (bản chép tay của src/lib/reviews.ts) ----------
+// Chỉ khách đã nhận hàng (đơn "Đã giao hàng") mới đánh giá được,
+// mỗi tài khoản đánh giá một sản phẩm một lần.
+
+const REVIEW_MAX_LENGTH = 500;
+
+let reviews = loadList(STORAGE_KEYS.reviews, []);
+
+// Số đã bán và điểm đánh giá của mọi sản phẩm, tính lại khi dữ liệu đổi (dataVersion).
+let productStatsCache = { version: -1, sold: new Map(), ratings: new Map() };
+
+function productStats() {
+  if (productStatsCache.version === dataVersion) {
+    return productStatsCache;
+  }
+
+  const sold = new Map();
+  const ratings = new Map();
+
+  // Đã bán: chỉ tính đơn đã giao (hộp 10 cây được tính là 10).
+  for (const order of orders) {
+    if (order.status !== "delivered") continue;
+
+    for (const item of order.items) {
+      sold.set(
+        item.productId,
+        (sold.get(item.productId) || 0) + item.quantity * item.stockUnits,
+      );
+    }
+  }
+
+  for (const review of reviews) {
+    const summary = ratings.get(review.productId) || {
+      average: 0,
+      count: 0,
+      counts: [0, 0, 0, 0, 0],
+    };
+
+    summary.counts[review.rating - 1] += 1;
+    summary.count += 1;
+    ratings.set(review.productId, summary);
+  }
+
+  for (const summary of ratings.values()) {
+    const total = summary.counts.reduce((sum, count, i) => sum + count * (i + 1), 0);
+    summary.average = Math.round((total / summary.count) * 10) / 10;
+  }
+
+  productStatsCache = { version: dataVersion, sold, ratings };
+
+  return productStatsCache;
+}
+
+function soldCount(productId) {
+  return productStats().sold.get(productId) || 0;
+}
+
+function ratingOf(productId) {
+  return (
+    productStats().ratings.get(productId) || {
+      average: 0,
+      count: 0,
+      counts: [0, 0, 0, 0, 0],
+    }
+  );
+}
+
+// Đánh giá của một sản phẩm, mới nhất ở đầu.
+function getReviews(productId) {
+  return reviews
+    .filter((review) => review.productId === productId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+// Khách đã mua thành công sản phẩm: có đơn "Đã giao hàng" chứa sản phẩm.
+function hasPurchased(user, productId) {
+  return orders.some(
+    (order) =>
+      order.status === "delivered" &&
+      (order.userId === user.id || order.customer.email === user.email) &&
+      order.items.some((item) => item.productId === productId),
+  );
+}
+
+// "login" | "reviewed" | "not-purchased" | "allowed"
+function reviewPermission(productId) {
+  const user = currentUser();
+
+  if (!user) return "login";
+
+  if (reviews.some((r) => r.productId === productId && r.userId === user.id)) {
+    return "reviewed";
+  }
+
+  return hasPurchased(user, productId) ? "allowed" : "not-purchased";
+}
+
+function addReview(productId, rating, comment) {
+  const permission = reviewPermission(productId);
+  const user = currentUser();
+
+  if (permission === "login" || !user) {
+    return { ok: false, message: "Vui lòng đăng nhập để đánh giá." };
+  }
+
+  if (permission === "reviewed") {
+    return { ok: false, message: "Bạn đã đánh giá sản phẩm này rồi." };
+  }
+
+  if (permission === "not-purchased") {
+    return {
+      ok: false,
+      message: "Chỉ khách đã mua và nhận được sản phẩm này mới đánh giá được.",
+    };
+  }
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return { ok: false, message: "Vui lòng chọn số sao (từ 1 đến 5)." };
+  }
+
+  const text = String(comment || "").trim();
+
+  if (text.length > REVIEW_MAX_LENGTH) {
+    return { ok: false, message: "Nhận xét tối đa " + REVIEW_MAX_LENGTH + " ký tự." };
+  }
+
+  reviews = [
+    {
+      id: "DG" + Date.now().toString(36).toUpperCase(),
+      productId,
+      userId: user.id,
+      userName: user.fullName,
+      rating,
+      comment: text,
+      createdAt: new Date().toISOString(),
+    },
+    ...reviews,
+  ];
+  commit(STORAGE_KEYS.reviews, reviews);
+
+  return { ok: true };
+}
+
 // ---------- Khôi phục dữ liệu mẫu (nút trên trang Tổng quan của Admin) ----------
 
 function resetAllData() {
@@ -9500,6 +9910,8 @@ function resetAllData() {
   users = clone(seedUsers);
   orders = clone(seedOrders);
   vouchers = clone(seedVouchers);
+  reviews = [];
+  commit(STORAGE_KEYS.reviews, reviews);
   commit(STORAGE_KEYS.products, products);
   commit(STORAGE_KEYS.categories, categories);
   commit(STORAGE_KEYS.users, users);
@@ -13561,6 +13973,23 @@ function favoriteButtonHtml(p) {
   );
 }
 
+// Hàng 5 ngôi sao, tô vàng theo điểm (có thể lẻ, ví dụ 4,5 sao).
+function starsHtml(value, className = "") {
+  const label = value
+    ? value.toLocaleString("vi-VN") + " trên 5 sao"
+    : "Chưa có đánh giá";
+
+  return (
+    '<span class="stars ' +
+    className +
+    '" role="img" aria-label="' +
+    label +
+    '"><span aria-hidden="true">★★★★★</span><span class="stars-fill" aria-hidden="true" style="width:' +
+    Math.max(0, Math.min(100, (value / 5) * 100)) +
+    '%">★★★★★</span></span>'
+  );
+}
+
 const card = (p) => /* HTML */ `
   <article class="card">
     <div class="card-art">
@@ -13587,7 +14016,10 @@ const card = (p) => /* HTML */ `
     <div class="card-body">
       <span class="brand">${esc(p.brand)} · ${esc(p.sku)}</span>
       <h3><a href="#san-pham/${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
-      <span class="pack">${esc(p.pack)}</span>
+      <div class="pack-row">
+        <span class="pack">${esc(p.pack)}</span>
+        <span class="sold">Đã bán ${soldCount(p.id).toLocaleString("vi-VN")}</span>
+      </div>
       <div class="prices">
         <span class="price">${money(p.price)}</span>
         ${p.oldPrice
@@ -13595,6 +14027,10 @@ const card = (p) => /* HTML */ `
               <del>${money(p.oldPrice)}</del>
             `
           : ""}
+      </div>
+      <div class="card-rating">
+        ${starsHtml(ratingOf(p.id).average)}
+        <span>(${ratingOf(p.id).count})</span>
       </div>
       ${p.stock === 0
         ? '<button class="add" disabled>Hết hàng</button>'
@@ -14245,6 +14681,12 @@ function renderDetail(product) {
           >
             ${esc(product.name)}
           </h1>
+          <div
+            class="detail-rating"
+            id="detail-rating"
+          >
+            ${detailRatingHtml(product)}
+          </div>
           <div class="detail-meta">
             <div>
               Thương hiệu:
@@ -14430,6 +14872,7 @@ function renderDetail(product) {
         </dl>
       </section>
     </div>
+    <div class="wrap">${reviewsHtml(product)}</div>
     <section class="section">
       <div class="wrap">
         <div class="section-head">
@@ -14446,6 +14889,227 @@ function renderDetail(product) {
   window.scrollTo({ top: 0, behavior: "instant" });
   document.getElementById("detail-title").focus({ preventScroll: true });
 }
+// ---------- Đánh giá sản phẩm ở trang chi tiết ----------
+
+const STAR_LABELS = ["Rất tệ", "Tệ", "Bình thường", "Tốt", "Rất tốt"];
+
+// Dòng "4,5 ★★★★★ 2 đánh giá | Đã bán 12" dưới tên sản phẩm.
+function detailRatingHtml(product) {
+  const rating = ratingOf(product.id);
+
+  return /* HTML */ `
+    <button
+      type="button"
+      data-action="scroll-reviews"
+    >
+      ${rating.count
+        ? "<strong>" + rating.average.toLocaleString("vi-VN") + "</strong>"
+        : ""}
+      ${starsHtml(rating.average)}
+      <span class="link">
+        ${rating.count ? rating.count + " đánh giá" : "Chưa có đánh giá"}
+      </span>
+    </button>
+    <span aria-hidden="true">|</span>
+    <span>Đã bán ${soldCount(product.id).toLocaleString("vi-VN")}</span>
+  `;
+}
+
+function reviewNoticeHtml(permission) {
+  if (permission === "login") {
+    return '<a href="#" data-login>Đăng nhập</a> để đánh giá. Chỉ khách đã mua và nhận được sản phẩm mới đánh giá được.';
+  }
+  if (permission === "reviewed") {
+    return "Bạn đã đánh giá sản phẩm này. Cảm ơn bạn!";
+  }
+  return "Chỉ khách đã mua và nhận được sản phẩm này (đơn ở trạng thái “Đã giao hàng”) mới đánh giá được.";
+}
+
+// Phần "Đánh giá sản phẩm": điểm trung bình, số đánh giá theo mức sao,
+// ô viết đánh giá (chỉ cho khách đã nhận hàng) và danh sách đánh giá.
+function reviewsHtml(product) {
+  const summary = ratingOf(product.id);
+  const list = getReviews(product.id);
+  const permission = reviewPermission(product.id);
+
+  return /* HTML */ `
+    <section
+      class="detail-panel reviews"
+      id="reviews"
+    >
+      <h2>Đánh giá sản phẩm</h2>
+      <div class="review-summary">
+        <div class="review-score">
+          <p>
+            ${(summary.count ? summary.average.toLocaleString("vi-VN") : "0") +
+            "<small>/5</small>"}
+          </p>
+          ${starsHtml(summary.average, "large")}
+          <span>
+            ${summary.count ? summary.count + " đánh giá" : "Chưa có đánh giá"}
+          </span>
+        </div>
+        <ul class="review-bars">
+          ${[5, 4, 3, 2, 1]
+            .map((star) => {
+              const count = summary.counts[star - 1];
+              const width = summary.count ? (count / summary.count) * 100 : 0;
+
+              return /* HTML */ `
+                <li>
+                  <span>${star} ★</span>
+                  <span class="bar"><span style="width:${width}%"></span></span>
+                  <span>${count}</span>
+                </li>
+              `;
+            })
+            .join("")}
+        </ul>
+      </div>
+      ${permission === "allowed"
+        ? /* HTML */ `
+            <form
+              class="review-form"
+              data-form="review"
+              data-product="${esc(product.id)}"
+              novalidate
+            >
+              <p class="review-form-title">Viết đánh giá của bạn</p>
+              <input
+                type="hidden"
+                name="rating"
+                value="0"
+              />
+              <div
+                class="star-picker"
+                role="radiogroup"
+                aria-label="Số sao"
+              >
+                ${[1, 2, 3, 4, 5]
+                  .map(
+                    (star) => /* HTML */ `
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        data-action="review-star"
+                        data-star="${star}"
+                        aria-label="${star} sao — ${STAR_LABELS[star - 1]}"
+                      >
+                        ★
+                      </button>
+                    `,
+                  )
+                  .join("")}
+                <span class="star-label">Chọn số sao</span>
+              </div>
+              <label for="review-comment">Nhận xét (không bắt buộc)</label>
+              <textarea
+                id="review-comment"
+                name="comment"
+                rows="3"
+                maxlength="${REVIEW_MAX_LENGTH}"
+                placeholder="Chất lượng sản phẩm, mực viết, giấy, đóng gói…"
+              ></textarea>
+              <p
+                class="form-error"
+                data-form-error
+                role="alert"
+              ></p>
+              <button
+                type="submit"
+                class="review-submit"
+              >
+                Gửi đánh giá
+              </button>
+            </form>
+          `
+        : '<p class="review-notice">' + reviewNoticeHtml(permission) + "</p>"}
+      ${list.length
+        ? '<ul class="review-list">' +
+          list
+            .map(
+              (review) => /* HTML */ `
+                <li>
+                  <div class="review-head">
+                    <strong>${esc(review.userName)}</strong>
+                    ${starsHtml(review.rating)}
+                    <span class="muted">${formatDate(review.createdAt)}</span>
+                  </div>
+                  <p class="review-bought">✓ Đã mua hàng</p>
+                  ${review.comment
+                    ? '<p class="review-text">' + esc(review.comment) + "</p>"
+                    : ""}
+                </li>
+              `,
+            )
+            .join("") +
+          "</ul>"
+        : ""}
+    </section>
+  `;
+}
+
+// Vẽ lại phần đánh giá và dòng sao dưới tên sản phẩm (sau khi gửi đánh giá).
+function refreshReviews(product) {
+  document.getElementById("reviews").outerHTML = reviewsHtml(product);
+  document.getElementById("detail-rating").innerHTML = detailRatingHtml(product);
+}
+
+// Tô sao đến mức đang chọn (hoặc đang rê chuột).
+function paintStars(picker, value) {
+  picker.querySelectorAll("[data-star]").forEach((button) => {
+    button.classList.toggle("on", Number(button.dataset.star) <= value);
+  });
+  picker.querySelector(".star-label").textContent = value
+    ? STAR_LABELS[value - 1]
+    : "Chọn số sao";
+}
+
+actions["review-star"] = (button) => {
+  const form = button.closest("form");
+  const value = Number(button.dataset.star);
+
+  form.elements.rating.value = value;
+  form.querySelectorAll("[data-star]").forEach((star) => {
+    star.setAttribute("aria-checked", String(star === button));
+  });
+  form.querySelector("[data-form-error]").textContent = "";
+  paintStars(button.parentElement, value);
+};
+
+actions["scroll-reviews"] = () => {
+  document.getElementById("reviews").scrollIntoView({ behavior: "smooth" });
+};
+
+detailRoot.addEventListener("mouseover", (event) => {
+  const star = event.target.closest(".star-picker [data-star]");
+  if (star) paintStars(star.parentElement, Number(star.dataset.star));
+});
+detailRoot.addEventListener("mouseout", (event) => {
+  const picker = event.target.closest(".star-picker");
+  if (picker && !picker.contains(event.relatedTarget)) {
+    paintStars(picker, Number(picker.closest("form").elements.rating.value));
+  }
+});
+
+formHandlers.review = (form) => {
+  const product = getProduct(form.dataset.product);
+  const result = addReview(
+    product.id,
+    Number(form.elements.rating.value),
+    form.elements.comment.value,
+  );
+
+  if (!result.ok) {
+    form.querySelector("[data-form-error]").textContent = result.message;
+    return;
+  }
+
+  refreshReviews(product);
+  toast("Cảm ơn bạn đã đánh giá sản phẩm!");
+};
+
 const categoryRoot = document.getElementById("category-page");
 const priceRanges = [
   ["under-50", "Dưới 50.000₫", 0, 50000],

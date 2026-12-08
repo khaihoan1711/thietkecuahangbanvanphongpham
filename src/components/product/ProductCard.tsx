@@ -1,11 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import AddToCartButton from "@/components/product/AddToCartButton";
 import CategoryBadge from "@/components/product/CategoryBadge";
 import FavoriteButton from "@/components/product/FavoriteButton";
+import StarRating from "@/components/product/StarRating";
+import { useReviews } from "@/context/ReviewContext";
 import { formatVND } from "@/lib/format";
 import type { Product } from "@/types/product";
 
 export default function ProductCard({ product }: { product: Product }) {
+  const { getRating, getSold } = useReviews();
+  const rating = getRating(product.id);
   const discount = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : 0;
@@ -63,9 +69,14 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.name}
           </Link>
         </h3>
-        <span className="mt-1 block text-sm text-ink-muted">{product.pack}</span>
+        <div className="mt-1 flex items-baseline justify-between gap-2 text-sm text-ink-muted">
+          <span className="min-w-0 truncate">{product.pack}</span>
+          <span className="shrink-0 text-xs">
+            Đã bán {getSold(product.id).toLocaleString("vi-VN")}
+          </span>
+        </div>
 
-        <div className="mb-4 mt-3 flex flex-wrap items-baseline gap-2">
+        <div className="mt-3 flex flex-wrap items-baseline gap-2">
           <span className="whitespace-nowrap text-xl font-bold text-primary">
             {formatVND(product.price)}
           </span>
@@ -74,6 +85,18 @@ export default function ProductCard({ product }: { product: Product }) {
               {formatVND(product.oldPrice)}
             </span>
           )}
+        </div>
+
+        <div
+          className="mb-4 mt-2 flex items-center justify-center gap-1.5 text-xs text-ink-muted"
+          title={
+            rating.count
+              ? `${rating.average.toLocaleString("vi-VN")}/5 từ ${rating.count} đánh giá`
+              : "Chưa có đánh giá"
+          }
+        >
+          <StarRating value={rating.average} />
+          <span>({rating.count})</span>
         </div>
 
         <AddToCartButton

@@ -110,5 +110,21 @@ export interface Voucher {
   createdAt: string;
 }
 
+// ---------- Đánh giá sản phẩm ----------
+
+// Một đánh giá của khách. Chỉ khách đã nhận hàng (đơn "Đã giao hàng") mới đánh giá được,
+// mỗi tài khoản đánh giá một sản phẩm một lần.
+export interface Review {
+  id: string;
+  productId: string;
+  userId: string;
+  // Tên khách lúc đánh giá
+  userName: string;
+  // Số sao, từ 1 đến 5
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 // Dữ liệu cần có để tạo một đơn hàng mới (mã, trạng thái và ngày do hệ thống tự tạo).
 export type NewOrderInput = Omit<Order, "id" | "status" | "createdAt">;

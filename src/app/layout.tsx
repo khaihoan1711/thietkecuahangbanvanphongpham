@@ -5,6 +5,7 @@ import { CartProvider } from "@/context/CartContext";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { OrderProvider } from "@/context/OrderContext";
+import { ReviewProvider } from "@/context/ReviewContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { VoucherProvider } from "@/context/VoucherContext";
 
@@ -25,7 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <OrderProvider>
                 <CartProvider>
                   <FavoritesProvider>
-                    <VoucherProvider>{children}</VoucherProvider>
+                    <VoucherProvider>
+                      <ReviewProvider>{children}</ReviewProvider>
+                    </VoucherProvider>
                   </FavoritesProvider>
                 </CartProvider>
               </OrderProvider>

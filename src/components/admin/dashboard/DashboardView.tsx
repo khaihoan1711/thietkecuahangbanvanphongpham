@@ -11,6 +11,7 @@ import OrderStatusBadge from "@/components/ui/OrderStatusBadge";
 import { useAuth } from "@/context/AuthContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { useOrders } from "@/context/OrderContext";
+import { useReviews } from "@/context/ReviewContext";
 import { useToast } from "@/context/ToastContext";
 import { formatDate, formatVND } from "@/lib/format";
 import { getMonthlyRevenue, getProductSales, getTotalRevenue } from "@/lib/stats";
@@ -26,6 +27,7 @@ export default function DashboardView() {
   const { products, resetCatalog } = useCatalog();
   const { users, resetUsers } = useAuth();
   const { orders, resetOrders } = useOrders();
+  const { resetReviews } = useReviews();
   const { showToast } = useToast();
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -46,6 +48,7 @@ export default function DashboardView() {
   function handleReset() {
     resetCatalog();
     resetOrders();
+    resetReviews();
     resetUsers();
     setConfirmReset(false);
     showToast("Đã khôi phục dữ liệu mẫu. Vui lòng đăng nhập lại.");

@@ -18,6 +18,8 @@ const STORAGE_KEYS = {
   stockFilled: "khaihoanshop-html-stock-filled",
   // Mã giảm giá do Admin tạo
   vouchers: "khaihoanshop-html-vouchers",
+  // Đánh giá sản phẩm của khách
+  reviews: "khaihoanshop-html-reviews",
 };
 
 // Phí giao hàng cố định cho mọi đơn. Giảm giá chỉ có khi khách nhập mã giảm giá.
@@ -1222,6 +1224,149 @@ function deleteVoucher(code) {
   commit(STORAGE_KEYS.vouchers, vouchers);
 }
 
+// ---------- Đánh giá sản phẩm (bản chép tay của src/lib/reviews.ts) ----------
+// Chỉ khách đã nhận hàng (đơn "Đã giao hàng") mới đánh giá được,
+// mỗi tài khoản đánh giá một sản phẩm một lần.
+
+const REVIEW_MAX_LENGTH = 500;
+
+let reviews = loadList(STORAGE_KEYS.reviews, []);
+
+// Số đã bán và điểm đánh giá của mọi sản phẩm, tính lại khi dữ liệu đổi (dataVersion).
+let productStatsCache = { version: -1, sold: new Map(), ratings: new Map() };
+
+function productStats() {
+  if (productStatsCache.version === dataVersion) {
+    return productStatsCache;
+  }
+
+  const sold = new Map();
+  const ratings = new Map();
+
+  // Đã bán: chỉ tính đơn đã giao (hộp 10 cây được tính là 10).
+  for (const order of orders) {
+    if (order.status !== "delivered") continue;
+
+    for (const item of order.items) {
+      sold.set(
+        item.productId,
+        (sold.get(item.productId) || 0) + item.quantity * item.stockUnits,
+      );
+    }
+  }
+
+  for (const review of reviews) {
+    const summary = ratings.get(review.productId) || {
+      average: 0,
+      count: 0,
+      counts: [0, 0, 0, 0, 0],
+    };
+
+    summary.counts[review.rating - 1] += 1;
+    summary.count += 1;
+    ratings.set(review.productId, summary);
+  }
+
+  for (const summary of ratings.values()) {
+    const total = summary.counts.reduce((sum, count, i) => sum + count * (i + 1), 0);
+    summary.average = Math.round((total / summary.count) * 10) / 10;
+  }
+
+  productStatsCache = { version: dataVersion, sold, ratings };
+
+  return productStatsCache;
+}
+
+function soldCount(productId) {
+  return productStats().sold.get(productId) || 0;
+}
+
+function ratingOf(productId) {
+  return (
+    productStats().ratings.get(productId) || {
+      average: 0,
+      count: 0,
+      counts: [0, 0, 0, 0, 0],
+    }
+  );
+}
+
+// Đánh giá của một sản phẩm, mới nhất ở đầu.
+function getReviews(productId) {
+  return reviews
+    .filter((review) => review.productId === productId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+// Khách đã mua thành công sản phẩm: có đơn "Đã giao hàng" chứa sản phẩm.
+function hasPurchased(user, productId) {
+  return orders.some(
+    (order) =>
+      order.status === "delivered" &&
+      (order.userId === user.id || order.customer.email === user.email) &&
+      order.items.some((item) => item.productId === productId),
+  );
+}
+
+// "login" | "reviewed" | "not-purchased" | "allowed"
+function reviewPermission(productId) {
+  const user = currentUser();
+
+  if (!user) return "login";
+
+  if (reviews.some((r) => r.productId === productId && r.userId === user.id)) {
+    return "reviewed";
+  }
+
+  return hasPurchased(user, productId) ? "allowed" : "not-purchased";
+}
+
+function addReview(productId, rating, comment) {
+  const permission = reviewPermission(productId);
+  const user = currentUser();
+
+  if (permission === "login" || !user) {
+    return { ok: false, message: "Vui lòng đăng nhập để đánh giá." };
+  }
+
+  if (permission === "reviewed") {
+    return { ok: false, message: "Bạn đã đánh giá sản phẩm này rồi." };
+  }
+
+  if (permission === "not-purchased") {
+    return {
+      ok: false,
+      message: "Chỉ khách đã mua và nhận được sản phẩm này mới đánh giá được.",
+    };
+  }
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return { ok: false, message: "Vui lòng chọn số sao (từ 1 đến 5)." };
+  }
+
+  const text = String(comment || "").trim();
+
+  if (text.length > REVIEW_MAX_LENGTH) {
+    return { ok: false, message: "Nhận xét tối đa " + REVIEW_MAX_LENGTH + " ký tự." };
+  }
+
+  reviews = [
+    {
+      id: "DG" + Date.now().toString(36).toUpperCase(),
+      productId,
+      userId: user.id,
+      userName: user.fullName,
+      rating,
+      comment: text,
+      createdAt: new Date().toISOString(),
+    },
+    ...reviews,
+  ];
+  commit(STORAGE_KEYS.reviews, reviews);
+
+  return { ok: true };
+}
+
 // ---------- Khôi phục dữ liệu mẫu (nút trên trang Tổng quan của Admin) ----------
 
 function resetAllData() {
@@ -1230,6 +1375,8 @@ function resetAllData() {
   users = clone(seedUsers);
   orders = clone(seedOrders);
   vouchers = clone(seedVouchers);
+  reviews = [];
+  commit(STORAGE_KEYS.reviews, reviews);
   commit(STORAGE_KEYS.products, products);
   commit(STORAGE_KEYS.categories, categories);
   commit(STORAGE_KEYS.users, users);

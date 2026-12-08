@@ -31,6 +31,23 @@ function favoriteButtonHtml(p) {
   );
 }
 
+// Hàng 5 ngôi sao, tô vàng theo điểm (có thể lẻ, ví dụ 4,5 sao).
+function starsHtml(value, className = "") {
+  const label = value
+    ? value.toLocaleString("vi-VN") + " trên 5 sao"
+    : "Chưa có đánh giá";
+
+  return (
+    '<span class="stars ' +
+    className +
+    '" role="img" aria-label="' +
+    label +
+    '"><span aria-hidden="true">★★★★★</span><span class="stars-fill" aria-hidden="true" style="width:' +
+    Math.max(0, Math.min(100, (value / 5) * 100)) +
+    '%">★★★★★</span></span>'
+  );
+}
+
 const card = (p) => /* HTML */ `
   <article class="card">
     <div class="card-art">
@@ -57,7 +74,10 @@ const card = (p) => /* HTML */ `
     <div class="card-body">
       <span class="brand">${esc(p.brand)} · ${esc(p.sku)}</span>
       <h3><a href="#san-pham/${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
-      <span class="pack">${esc(p.pack)}</span>
+      <div class="pack-row">
+        <span class="pack">${esc(p.pack)}</span>
+        <span class="sold">Đã bán ${soldCount(p.id).toLocaleString("vi-VN")}</span>
+      </div>
       <div class="prices">
         <span class="price">${money(p.price)}</span>
         ${p.oldPrice
@@ -65,6 +85,10 @@ const card = (p) => /* HTML */ `
               <del>${money(p.oldPrice)}</del>
             `
           : ""}
+      </div>
+      <div class="card-rating">
+        ${starsHtml(ratingOf(p.id).average)}
+        <span>(${ratingOf(p.id).count})</span>
       </div>
       ${p.stock === 0
         ? '<button class="add" disabled>Hết hàng</button>'
@@ -715,6 +739,12 @@ function renderDetail(product) {
           >
             ${esc(product.name)}
           </h1>
+          <div
+            class="detail-rating"
+            id="detail-rating"
+          >
+            ${detailRatingHtml(product)}
+          </div>
           <div class="detail-meta">
             <div>
               Thương hiệu:
@@ -900,6 +930,7 @@ function renderDetail(product) {
         </dl>
       </section>
     </div>
+    <div class="wrap">${reviewsHtml(product)}</div>
     <section class="section">
       <div class="wrap">
         <div class="section-head">
@@ -916,6 +947,227 @@ function renderDetail(product) {
   window.scrollTo({ top: 0, behavior: "instant" });
   document.getElementById("detail-title").focus({ preventScroll: true });
 }
+// ---------- Đánh giá sản phẩm ở trang chi tiết ----------
+
+const STAR_LABELS = ["Rất tệ", "Tệ", "Bình thường", "Tốt", "Rất tốt"];
+
+// Dòng "4,5 ★★★★★ 2 đánh giá | Đã bán 12" dưới tên sản phẩm.
+function detailRatingHtml(product) {
+  const rating = ratingOf(product.id);
+
+  return /* HTML */ `
+    <button
+      type="button"
+      data-action="scroll-reviews"
+    >
+      ${rating.count
+        ? "<strong>" + rating.average.toLocaleString("vi-VN") + "</strong>"
+        : ""}
+      ${starsHtml(rating.average)}
+      <span class="link">
+        ${rating.count ? rating.count + " đánh giá" : "Chưa có đánh giá"}
+      </span>
+    </button>
+    <span aria-hidden="true">|</span>
+    <span>Đã bán ${soldCount(product.id).toLocaleString("vi-VN")}</span>
+  `;
+}
+
+function reviewNoticeHtml(permission) {
+  if (permission === "login") {
+    return '<a href="#" data-login>Đăng nhập</a> để đánh giá. Chỉ khách đã mua và nhận được sản phẩm mới đánh giá được.';
+  }
+  if (permission === "reviewed") {
+    return "Bạn đã đánh giá sản phẩm này. Cảm ơn bạn!";
+  }
+  return "Chỉ khách đã mua và nhận được sản phẩm này (đơn ở trạng thái “Đã giao hàng”) mới đánh giá được.";
+}
+
+// Phần "Đánh giá sản phẩm": điểm trung bình, số đánh giá theo mức sao,
+// ô viết đánh giá (chỉ cho khách đã nhận hàng) và danh sách đánh giá.
+function reviewsHtml(product) {
+  const summary = ratingOf(product.id);
+  const list = getReviews(product.id);
+  const permission = reviewPermission(product.id);
+
+  return /* HTML */ `
+    <section
+      class="detail-panel reviews"
+      id="reviews"
+    >
+      <h2>Đánh giá sản phẩm</h2>
+      <div class="review-summary">
+        <div class="review-score">
+          <p>
+            ${(summary.count ? summary.average.toLocaleString("vi-VN") : "0") +
+            "<small>/5</small>"}
+          </p>
+          ${starsHtml(summary.average, "large")}
+          <span>
+            ${summary.count ? summary.count + " đánh giá" : "Chưa có đánh giá"}
+          </span>
+        </div>
+        <ul class="review-bars">
+          ${[5, 4, 3, 2, 1]
+            .map((star) => {
+              const count = summary.counts[star - 1];
+              const width = summary.count ? (count / summary.count) * 100 : 0;
+
+              return /* HTML */ `
+                <li>
+                  <span>${star} ★</span>
+                  <span class="bar"><span style="width:${width}%"></span></span>
+                  <span>${count}</span>
+                </li>
+              `;
+            })
+            .join("")}
+        </ul>
+      </div>
+      ${permission === "allowed"
+        ? /* HTML */ `
+            <form
+              class="review-form"
+              data-form="review"
+              data-product="${esc(product.id)}"
+              novalidate
+            >
+              <p class="review-form-title">Viết đánh giá của bạn</p>
+              <input
+                type="hidden"
+                name="rating"
+                value="0"
+              />
+              <div
+                class="star-picker"
+                role="radiogroup"
+                aria-label="Số sao"
+              >
+                ${[1, 2, 3, 4, 5]
+                  .map(
+                    (star) => /* HTML */ `
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        data-action="review-star"
+                        data-star="${star}"
+                        aria-label="${star} sao — ${STAR_LABELS[star - 1]}"
+                      >
+                        ★
+                      </button>
+                    `,
+                  )
+                  .join("")}
+                <span class="star-label">Chọn số sao</span>
+              </div>
+              <label for="review-comment">Nhận xét (không bắt buộc)</label>
+              <textarea
+                id="review-comment"
+                name="comment"
+                rows="3"
+                maxlength="${REVIEW_MAX_LENGTH}"
+                placeholder="Chất lượng sản phẩm, mực viết, giấy, đóng gói…"
+              ></textarea>
+              <p
+                class="form-error"
+                data-form-error
+                role="alert"
+              ></p>
+              <button
+                type="submit"
+                class="review-submit"
+              >
+                Gửi đánh giá
+              </button>
+            </form>
+          `
+        : '<p class="review-notice">' + reviewNoticeHtml(permission) + "</p>"}
+      ${list.length
+        ? '<ul class="review-list">' +
+          list
+            .map(
+              (review) => /* HTML */ `
+                <li>
+                  <div class="review-head">
+                    <strong>${esc(review.userName)}</strong>
+                    ${starsHtml(review.rating)}
+                    <span class="muted">${formatDate(review.createdAt)}</span>
+                  </div>
+                  <p class="review-bought">✓ Đã mua hàng</p>
+                  ${review.comment
+                    ? '<p class="review-text">' + esc(review.comment) + "</p>"
+                    : ""}
+                </li>
+              `,
+            )
+            .join("") +
+          "</ul>"
+        : ""}
+    </section>
+  `;
+}
+
+// Vẽ lại phần đánh giá và dòng sao dưới tên sản phẩm (sau khi gửi đánh giá).
+function refreshReviews(product) {
+  document.getElementById("reviews").outerHTML = reviewsHtml(product);
+  document.getElementById("detail-rating").innerHTML = detailRatingHtml(product);
+}
+
+// Tô sao đến mức đang chọn (hoặc đang rê chuột).
+function paintStars(picker, value) {
+  picker.querySelectorAll("[data-star]").forEach((button) => {
+    button.classList.toggle("on", Number(button.dataset.star) <= value);
+  });
+  picker.querySelector(".star-label").textContent = value
+    ? STAR_LABELS[value - 1]
+    : "Chọn số sao";
+}
+
+actions["review-star"] = (button) => {
+  const form = button.closest("form");
+  const value = Number(button.dataset.star);
+
+  form.elements.rating.value = value;
+  form.querySelectorAll("[data-star]").forEach((star) => {
+    star.setAttribute("aria-checked", String(star === button));
+  });
+  form.querySelector("[data-form-error]").textContent = "";
+  paintStars(button.parentElement, value);
+};
+
+actions["scroll-reviews"] = () => {
+  document.getElementById("reviews").scrollIntoView({ behavior: "smooth" });
+};
+
+detailRoot.addEventListener("mouseover", (event) => {
+  const star = event.target.closest(".star-picker [data-star]");
+  if (star) paintStars(star.parentElement, Number(star.dataset.star));
+});
+detailRoot.addEventListener("mouseout", (event) => {
+  const picker = event.target.closest(".star-picker");
+  if (picker && !picker.contains(event.relatedTarget)) {
+    paintStars(picker, Number(picker.closest("form").elements.rating.value));
+  }
+});
+
+formHandlers.review = (form) => {
+  const product = getProduct(form.dataset.product);
+  const result = addReview(
+    product.id,
+    Number(form.elements.rating.value),
+    form.elements.comment.value,
+  );
+
+  if (!result.ok) {
+    form.querySelector("[data-form-error]").textContent = result.message;
+    return;
+  }
+
+  refreshReviews(product);
+  toast("Cảm ơn bạn đã đánh giá sản phẩm!");
+};
+
 const categoryRoot = document.getElementById("category-page");
 const priceRanges = [
   ["under-50", "Dưới 50.000₫", 0, 50000],

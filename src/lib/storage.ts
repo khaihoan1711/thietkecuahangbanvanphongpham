@@ -16,6 +16,8 @@ export const STORAGE_KEYS = {
   stockFilled: "khaihoanshop-stock-filled",
   // Mã giảm giá do Admin tạo
   vouchers: "khaihoanshop-vouchers",
+  // Đánh giá sản phẩm của khách
+  reviews: "khaihoanshop-reviews",
 } as const;
 
 // Đọc một giá trị JSON. Trả về `fallback` nếu chưa có hoặc dữ liệu bị hỏng.

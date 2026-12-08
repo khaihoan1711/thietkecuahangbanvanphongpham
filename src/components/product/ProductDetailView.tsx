@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
 import ProductDetailMain from "@/components/product/ProductDetailMain";
+import ProductReviews from "@/components/product/ProductReviews";
 import { useCatalog } from "@/context/CatalogContext";
 import { getRelatedProducts } from "@/data/products";
 
@@ -126,6 +127,10 @@ export default function ProductDetailView({ productId }: { productId: string }) 
           </div>
         </div>
       </section>
+      <ProductReviews
+        key={product.id}
+        product={product}
+      />
       <section className="pb-10 md:pb-14">
         <div className="mx-auto max-w-container px-4 md:px-6 lg:px-8">
           <h2 className="mb-6 text-2xl font-bold text-navy">Sản phẩm liên quan</h2>

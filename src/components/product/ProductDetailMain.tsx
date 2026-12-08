@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import StarRating from "@/components/product/StarRating";
 import Icon from "@/components/ui/Icon";
 import { useCart } from "@/context/CartContext";
+import { useReviews } from "@/context/ReviewContext";
 import { formatVND } from "@/lib/format";
 import { cartKey, maxCartQuantity, selectedProduct } from "@/lib/product-options";
 import type { Product } from "@/types/product";
@@ -20,6 +22,8 @@ export default function ProductDetailMain({
 }) {
   const router = useRouter();
   const { items, addToCart, isReady } = useCart();
+  const { getRating, getSold } = useReviews();
+  const rating = getRating(product.id);
   const [unitId, setUnitId] = useState(product.units?.[0]?.id);
   const [colorId, setColorId] = useState(product.colors?.[0]?.id);
   const selected = selectedProduct(product, { unitId, colorId });
@@ -136,6 +140,29 @@ export default function ProductDetailMain({
         <h1 className="mt-3 text-3xl font-bold leading-tight text-navy md:text-4xl">
           {product.name}
         </h1>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
+          <a
+            href="#danh-gia"
+            className="flex items-center gap-2 hover:text-primary"
+          >
+            {rating.count > 0 && (
+              <span className="font-semibold text-navy">
+                {rating.average.toLocaleString("vi-VN")}
+              </span>
+            )}
+            <StarRating value={rating.average} />
+            <span className="underline-offset-2 hover:underline">
+              {rating.count ? `${rating.count} đánh giá` : "Chưa có đánh giá"}
+            </span>
+          </a>
+          <span
+            aria-hidden="true"
+            className="text-line"
+          >
+            |
+          </span>
+          <span>Đã bán {getSold(product.id).toLocaleString("vi-VN")}</span>
+        </div>
         <div
           className="mt-6 flex flex-wrap items-baseline gap-3"
           aria-live="polite"
