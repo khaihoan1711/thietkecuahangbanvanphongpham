@@ -396,7 +396,6 @@ export default function ProductForm({
               [
                 ["isHot", "Nổi bật"],
                 ["isNew", "Sản phẩm mới"],
-                ["isBestSeller", "Bán chạy"],
               ] as const
             ).map(([field, label]) => (
               <label

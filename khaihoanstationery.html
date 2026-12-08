@@ -2200,6 +2200,15 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
   color: #b91c1c;
   line-height: 1.5;
 }
+/* Nhãn "Top 1, Top 2…" của sản phẩm bán chạy (theo số liệu bán hàng) */
+.badge.top-seller {
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+  background: #f8b931;
+  color: #1f2933;
+}
 
 /* ============================================================
    Giao diện cho: thanh tài khoản, hộp thoại, form, trang tài khoản,
@@ -4640,7 +4649,6 @@ const seedProducts = [
     "price": 8100,
     "oldPrice": 10500,
     "stock": 172,
-    "rank": 3,
     "description": [
       "Viết tốt trên bảng trắng, thủy tinh và các bề mặt nhẵn bóng, dễ lau sạch.",
       "Bề rộng nét viết 2.5mm, đóng hộp 10 cây, phù hợp lớp học và phòng họp."
@@ -4689,7 +4697,6 @@ const seedProducts = [
     "alt": "Tập học sinh 96 trang 4 ô ly ngang 60 gsm Điểm 10",
     "price": 11000,
     "stock": 171,
-    "rank": 1,
     "description": [
       "Tập học sinh 96 trang, ô ly ngang rõ nét, dùng cho học sinh tiểu học và trung học.",
       "Mặt giấy chống lóa giúp đọc viết thoải mái, gáy dập ghim bền chắc."
@@ -4986,7 +4993,6 @@ const seedProducts = [
     "alt": "Giấy in Double A A4 70gsm (500 tờ)",
     "price": 85000,
     "stock": 57,
-    "rank": 2,
     "description": [
       "Giấy A4 70gsm, ream 500 tờ, phù hợp in tài liệu hằng ngày.",
       "Bề mặt láng, chạy êm trên máy in và máy photocopy."
@@ -5730,7 +5736,6 @@ const seedProducts = [
     "price": 450000,
     "oldPrice": 600000,
     "stock": 26,
-    "rank": 5,
     "description": [
       "Balo chống gù dòng Fancy, nhiều họa tiết cho bé chọn.",
       "Quai đeo điều chỉnh được, đệm lưng giúp giảm áp lực lên cột sống."
@@ -9765,30 +9770,224 @@ function deleteVoucher(code) {
 
 const REVIEW_MAX_LENGTH = 500;
 
-let reviews = loadList(STORAGE_KEYS.reviews, []);
+// Đánh giá mẫu của các tài khoản mẫu: mỗi đánh giá ứng với một sản phẩm nằm trong
+// đơn "Đã giao hàng" của đúng tài khoản đó (giống src/data/seed-reviews.ts).
+const seedReviews = [
+  {
+    id: "DG-0001",
+    productId: "tap-diem-10-96-trang-tp-nb-072",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Giấy trắng, dày, viết bút mực không bị lem. Con mình rất thích.",
+    createdAt: "2026-06-16T03:20:00.000Z",
+  },
+  {
+    id: "DG-0002",
+    productId: "but-bi-tl-027",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Bút viết trơn, mực ra đều, giá rẻ. Mua nhiều dùng dần rất tiện.",
+    createdAt: "2026-06-16T03:25:00.000Z",
+  },
+  {
+    id: "DG-0003",
+    productId: "giay-in-double-a-a4-70gsm",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Giấy in đẹp, trắng, không bị kẹt máy.",
+    createdAt: "2026-07-02T08:10:00.000Z",
+  },
+  {
+    id: "DG-0004",
+    productId: "bam-kim-mini-so-10-thien-long",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Nhỏ gọn, bấm chắc. Lúc đầu hơi cứng tay.",
+    createdAt: "2026-07-02T08:15:00.000Z",
+  },
+  {
+    id: "DG-0005",
+    productId: "balo-thien-long-lite-bp-038",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 4,
+    comment: "Balo nhẹ, nhiều ngăn, màu đẹp giống hình.",
+    createdAt: "2026-07-20T12:00:00.000Z",
+  },
+  {
+    id: "DG-0006",
+    productId: "mau-nuoc-pentel-12-mau",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Màu tươi, dễ pha. Shop đóng gói cẩn thận.",
+    createdAt: "2026-08-08T09:30:00.000Z",
+  },
+  {
+    id: "DG-0007",
+    productId: "sap-24-mau-colokit-cr-c09",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Sáp mềm, màu lên rõ, bé tô rất thích.",
+    createdAt: "2026-08-08T09:35:00.000Z",
+  },
+  {
+    id: "DG-0008",
+    productId: "so-lo-xo-thien-long-a5-120-trang",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Sổ đẹp, gáy lò xo chắc, lật trang dễ.",
+    createdAt: "2026-08-25T14:00:00.000Z",
+  },
+  {
+    id: "DG-0009",
+    productId: "giay-in-double-a-a4-80gsm",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Giấy dày, in hai mặt không bị thấu.",
+    createdAt: "2026-09-14T02:40:00.000Z",
+  },
+  {
+    id: "DG-0010",
+    productId: "balo-thien-long-charmie-bp-039",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Balo xinh, đeo êm vai, đựng được nhiều sách.",
+    createdAt: "2026-10-09T10:00:00.000Z",
+  },
+  {
+    id: "DG-0011",
+    productId: "hop-but-diem-10-tp-pca016",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Hộp bút dễ thương, khóa kéo chắc chắn.",
+    createdAt: "2026-10-09T10:05:00.000Z",
+  },
+  {
+    id: "DG-0012",
+    productId: "but-bi-bizner-biz-01",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Bút cầm đầm tay, nhìn sang, hợp làm quà tặng.",
+    createdAt: "2026-10-15T07:20:00.000Z",
+  },
+  {
+    id: "DG-0013",
+    productId: "so-lo-xo-klong-b5-120-trang",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Giấy caro rõ nét. Bìa hơi mỏng nhưng ổn so với giá.",
+    createdAt: "2026-10-15T07:25:00.000Z",
+  },
+  {
+    id: "DG-0014",
+    productId: "but-gel-thien-long-gel-070",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 4,
+    comment: "Mực gel ra đều, khô nhanh, không lem tay.",
+    createdAt: "2026-10-23T13:10:00.000Z",
+  },
+  {
+    id: "DG-0015",
+    productId: "may-tinh-van-phong-thien-long-flexio-cal-009",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 3,
+    comment: "Dùng ổn, màn hình rõ nhưng phím hơi nhỏ với tay mình.",
+    createdAt: "2026-10-23T13:15:00.000Z",
+  },
+  {
+    id: "DG-0016",
+    productId: "but-long-mau-fiber-brush-colokit-classic",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Đầu cọ mềm, màu tươi, viết thư pháp rất đẹp.",
+    createdAt: "2026-10-29T03:00:00.000Z",
+  },
+  {
+    id: "DG-0017",
+    productId: "balo-chong-gu-clever-hippo-fancy",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Balo đẹp, đeo êm lưng, bé rất thích hình khủng long.",
+    createdAt: "2026-11-06T11:45:00.000Z",
+  },
+  {
+    id: "DG-0018",
+    productId: "giay-a4-80gsm-ik-copy",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 4,
+    comment: "Giấy ổn, giá hợp lý, giao hàng nhanh.",
+    createdAt: "2026-11-13T09:00:00.000Z",
+  },
+  {
+    id: "DG-0019",
+    productId: "tap-thien-long-kindays-96-trang-nb-130",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Mua 20 cuốn cho lớp học thêm, giấy tốt, giao nhanh.",
+    createdAt: "2026-11-19T06:30:00.000Z",
+  },
+  {
+    id: "DG-0020",
+    productId: "so-cong-binder-campus-a5",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Sổ còng tiện thay giấy, bìa đẹp và cứng cáp.",
+    createdAt: "2026-11-24T08:00:00.000Z",
+  },
+];
 
-// Số đã bán và điểm đánh giá của mọi sản phẩm, tính lại khi dữ liệu đổi (dataVersion).
-let productStatsCache = { version: -1, sold: new Map(), ratings: new Map() };
+let reviews = loadList(STORAGE_KEYS.reviews, seedReviews);
+
+// Trình duyệt đã lưu đánh giá từ trước vẫn nhận thêm các đánh giá mẫu (theo mã).
+reviews = reviews.concat(
+  seedReviews
+    .filter((seed) => !reviews.some((review) => review.id === seed.id))
+    .map(clone),
+);
+
+// Số sản phẩm trong mục "Sản phẩm bán chạy" ở trang chủ (Top 1 – Top 8).
+const BEST_SELLER_COUNT = 8;
+
+// Số đã bán, thứ hạng bán chạy và điểm đánh giá của mọi sản phẩm,
+// tính lại khi dữ liệu đổi (dataVersion).
+let productStatsCache = {
+  version: -1,
+  sold: new Map(),
+  bestSellerIds: [],
+  ratings: new Map(),
+};
 
 function productStats() {
   if (productStatsCache.version === dataVersion) {
     return productStatsCache;
   }
 
-  const sold = new Map();
   const ratings = new Map();
 
-  // Đã bán: chỉ tính đơn đã giao (hộp 10 cây được tính là 10).
-  for (const order of orders) {
-    if (order.status !== "delivered") continue;
-
-    for (const item of order.items) {
-      sold.set(
-        item.productId,
-        (sold.get(item.productId) || 0) + item.quantity * item.stockUnits,
-      );
-    }
-  }
+  // Đã bán và Top bán chạy dùng đúng cách tính của khu quản trị (getProductSales:
+  // đơn đã giao, từ ngày REVENUE_START), nên luôn khớp với trang Tổng quan / Thống kê.
+  const sales = getProductSales().filter((item) => item.sold > 0);
+  const sold = new Map(sales.map((item) => [item.productId, item.sold]));
+  const bestSellerIds = sales.slice(0, BEST_SELLER_COUNT).map((item) => item.productId);
 
   for (const review of reviews) {
     const summary = ratings.get(review.productId) || {
@@ -9807,13 +10006,23 @@ function productStats() {
     summary.average = Math.round((total / summary.count) * 10) / 10;
   }
 
-  productStatsCache = { version: dataVersion, sold, ratings };
+  productStatsCache = { version: dataVersion, sold, bestSellerIds, ratings };
 
   return productStatsCache;
 }
 
 function soldCount(productId) {
   return productStats().sold.get(productId) || 0;
+}
+
+// Thứ hạng bán chạy (1 = Top 1), hoặc 0 nếu không nằm trong Top.
+function rankOf(productId) {
+  return productStats().bestSellerIds.indexOf(productId) + 1;
+}
+
+// Sản phẩm bán chạy theo thứ tự xếp hạng.
+function bestSellers() {
+  return productStats().bestSellerIds.map(getProduct).filter(Boolean);
 }
 
 function ratingOf(productId) {
@@ -9910,7 +10119,7 @@ function resetAllData() {
   users = clone(seedUsers);
   orders = clone(seedOrders);
   vouchers = clone(seedVouchers);
-  reviews = [];
+  reviews = clone(seedReviews);
   commit(STORAGE_KEYS.reviews, reviews);
   commit(STORAGE_KEYS.products, products);
   commit(STORAGE_KEYS.categories, categories);
@@ -13129,14 +13338,6 @@ function openProductForm(product) {
             />
             Sản phẩm mới
           </label>
-          <label class="check">
-            <input
-              type="checkbox"
-              name="isBestSeller"
-              ${product && product.isBestSeller ? "checked" : ""}
-            />
-            Bán chạy
-          </label>
         </fieldset>
         <p
           class="form-error"
@@ -13293,7 +13494,7 @@ formHandlers.product = (form) => {
     alt: values.name.trim(),
     isHot: values.isHot,
     isNew: values.isNew,
-    isBestSeller: values.isBestSeller,
+    isBestSeller: Boolean(existing && existing.isBestSeller),
   };
 
   // Sản phẩm có nhiều đơn vị: cập nhật giá của đơn vị đầu tiên, các đơn vị khác giữ nguyên.
@@ -14005,6 +14206,9 @@ const card = (p) => /* HTML */ `
       </a>
       <span class="badge">${esc(categoryLabel(p.category))}</span>
       ${favoriteButtonHtml(p)}
+      ${rankOf(p.id)
+        ? '<span class="badge top-seller">Top ' + rankOf(p.id) + "</span>"
+        : ""}
       ${p.isNew ? '<span class="badge new">MỚI</span>' : ""}${p.oldPrice
         ? /* HTML */ `
             <span class="badge sale">
@@ -14189,13 +14393,7 @@ function categoryBannerSrc(category) {
 // Vẽ các khu sản phẩm của trang chủ. Gọi lại khi Admin thay đổi dữ liệu.
 function renderHome() {
   render("featured-grid", products.filter((p) => p.isHot).slice(0, 8));
-  render(
-    "best-grid",
-    products
-      .filter((p) => p.isBestSeller || p.rank)
-      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
-      .slice(0, 8),
-  );
+  render("best-grid", bestSellers());
   render(
     "new-grid",
     products.filter((p) => p.isNew),

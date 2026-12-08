@@ -7,6 +7,7 @@ import ProductSection from "@/components/home/ProductSection";
 import PromoBanner from "@/components/home/PromoBanner";
 import TrustSection from "@/components/home/TrustSection";
 import { useCatalog } from "@/context/CatalogContext";
+import { useReviews } from "@/context/ReviewContext";
 import {
   getBestSellers,
   getFeaturedProducts,
@@ -17,6 +18,7 @@ import {
 // Nội dung trang chủ. Sản phẩm lấy từ kho dữ liệu chung nên luôn khớp với trang Admin.
 export default function HomeView() {
   const { products } = useCatalog();
+  const { bestSellerIds } = useReviews();
 
   return (
     <main id="main-content">
@@ -33,7 +35,7 @@ export default function HomeView() {
         id="ban-chay"
         eyebrow="Góc yêu thích"
         title="Sản phẩm bán chạy"
-        products={getBestSellers(products)}
+        products={getBestSellers(products, bestSellerIds)}
         surface
       />
       <PromoBanner />

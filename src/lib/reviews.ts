@@ -1,3 +1,4 @@
+import { getProductSales } from "@/lib/stats";
 import type { Order, Review, User } from "@/types/store";
 
 // Nhận xét dài tối đa bao nhiêu ký tự.
@@ -11,24 +12,19 @@ export interface RatingSummary {
   counts: number[];
 }
 
-// Số sản phẩm đã bán của từng sản phẩm: chỉ tính đơn đã giao (hộp 10 cây được tính là 10).
-export function getSoldCounts(orders: Order[]) {
-  const sold = new Map<string, number>();
+// Số sản phẩm trong mục "Sản phẩm bán chạy" ở trang chủ (Top 1 – Top 8).
+export const BEST_SELLER_COUNT = 8;
 
-  for (const order of orders) {
-    if (order.status !== "delivered") {
-      continue;
-    }
+// Số đã bán và thứ hạng bán chạy của từng sản phẩm. Dùng đúng cách tính của khu quản trị
+// (getProductSales: đơn đã giao, từ ngày REVENUE_START), nên "Đã bán" và "Top" ngoài cửa hàng
+// luôn khớp với trang Tổng quan / Thống kê của Admin.
+export function getSalesRanking(orders: Order[]) {
+  const sales = getProductSales(orders).filter((item) => item.sold > 0);
 
-    for (const item of order.items) {
-      sold.set(
-        item.productId,
-        (sold.get(item.productId) ?? 0) + item.quantity * item.stockUnits,
-      );
-    }
-  }
-
-  return sold;
+  return {
+    sold: new Map(sales.map((item) => [item.productId, item.sold])),
+    bestSellerIds: sales.slice(0, BEST_SELLER_COUNT).map((item) => item.productId),
+  };
 }
 
 // Điểm trung bình và số đánh giá của từng sản phẩm.

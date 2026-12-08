@@ -15,7 +15,6 @@ export interface Product {
   image: string;
   images?: string[];
   alt: string;
-  rank?: number;
   isNew?: boolean;
   isHot?: boolean;
   isBestSeller?: boolean;

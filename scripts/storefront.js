@@ -63,6 +63,9 @@ const card = (p) => /* HTML */ `
       </a>
       <span class="badge">${esc(categoryLabel(p.category))}</span>
       ${favoriteButtonHtml(p)}
+      ${rankOf(p.id)
+        ? '<span class="badge top-seller">Top ' + rankOf(p.id) + "</span>"
+        : ""}
       ${p.isNew ? '<span class="badge new">MỚI</span>' : ""}${p.oldPrice
         ? /* HTML */ `
             <span class="badge sale">
@@ -247,13 +250,7 @@ function categoryBannerSrc(category) {
 // Vẽ các khu sản phẩm của trang chủ. Gọi lại khi Admin thay đổi dữ liệu.
 function renderHome() {
   render("featured-grid", products.filter((p) => p.isHot).slice(0, 8));
-  render(
-    "best-grid",
-    products
-      .filter((p) => p.isBestSeller || p.rank)
-      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
-      .slice(0, 8),
-  );
+  render("best-grid", bestSellers());
   render(
     "new-grid",
     products.filter((p) => p.isNew),

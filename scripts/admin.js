@@ -1295,14 +1295,6 @@ function openProductForm(product) {
             />
             Sản phẩm mới
           </label>
-          <label class="check">
-            <input
-              type="checkbox"
-              name="isBestSeller"
-              ${product && product.isBestSeller ? "checked" : ""}
-            />
-            Bán chạy
-          </label>
         </fieldset>
         <p
           class="form-error"
@@ -1459,7 +1451,7 @@ formHandlers.product = (form) => {
     alt: values.name.trim(),
     isHot: values.isHot,
     isNew: values.isNew,
-    isBestSeller: values.isBestSeller,
+    isBestSeller: Boolean(existing && existing.isBestSeller),
   };
 
   // Sản phẩm có nhiều đơn vị: cập nhật giá của đơn vị đầu tiên, các đơn vị khác giữ nguyên.

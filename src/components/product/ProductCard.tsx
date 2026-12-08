@@ -10,7 +10,8 @@ import { formatVND } from "@/lib/format";
 import type { Product } from "@/types/product";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { getRating, getSold } = useReviews();
+  const { getRating, getSold, getRank } = useReviews();
+  const rank = getRank(product.id);
   const rating = getRating(product.id);
   const discount = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
@@ -50,9 +51,9 @@ export default function ProductCard({ product }: { product: Product }) {
             -{discount}%
           </span>
         )}
-        {product.rank && (
+        {rank > 0 && (
           <span className="absolute bottom-3 right-3 rounded-full bg-yellow px-2.5 py-1 text-xs font-bold text-ink">
-            Top {product.rank}
+            Top {rank}
           </span>
         )}
       </div>

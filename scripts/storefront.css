@@ -668,3 +668,12 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
   color: #b91c1c;
   line-height: 1.5;
 }
+/* Nhãn "Top 1, Top 2…" của sản phẩm bán chạy (theo số liệu bán hàng) */
+.badge.top-seller {
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+  background: #f8b931;
+  color: #1f2933;
+}

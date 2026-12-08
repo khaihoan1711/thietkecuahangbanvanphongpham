@@ -51,10 +51,11 @@ export function getNewProducts(products: Product[], count = 8) {
   return products.filter((product) => product.isNew).slice(0, count);
 }
 
-export function getBestSellers(products: Product[]) {
-  return products
-    .filter((product) => product.isBestSeller || product.rank)
-    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
+// Sản phẩm bán chạy theo thứ tự xếp hạng (mã sản phẩm lấy từ số liệu bán hàng).
+export function getBestSellers(products: Product[], rankedIds: string[]) {
+  return rankedIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter((product): product is Product => Boolean(product));
 }
 
 export function getSaleProducts(products: Product[]) {

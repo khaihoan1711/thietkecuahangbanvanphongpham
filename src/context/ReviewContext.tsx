@@ -3,12 +3,13 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useOrders } from "@/context/OrderContext";
+import { seedReviews } from "@/data/seed-reviews";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import {
   EMPTY_RATING,
   getRatingSummaries,
   getReviewPermission,
-  getSoldCounts,
+  getSalesRanking,
   REVIEW_MAX_LENGTH,
   type RatingSummary,
   type ReviewPermission,
@@ -22,8 +23,12 @@ type ReviewContextValue = {
   // Đánh giá của một sản phẩm, mới nhất ở đầu.
   getReviews: (productId: string) => Review[];
   getRating: (productId: string) => RatingSummary;
-  // Số sản phẩm đã bán (đơn đã giao).
+  // Số sản phẩm đã bán (đơn đã giao, cách tính giống khu quản trị).
   getSold: (productId: string) => number;
+  // Mã các sản phẩm bán chạy nhất, Top 1 đứng đầu.
+  bestSellerIds: string[];
+  // Thứ hạng bán chạy (1 = Top 1), hoặc 0 nếu không nằm trong Top.
+  getRank: (productId: string) => number;
   // Người đang đăng nhập có được đánh giá sản phẩm này không.
   getPermission: (productId: string) => ReviewPermission;
   addReview: (productId: string, rating: number, comment: string) => ActionResult;
@@ -32,18 +37,28 @@ type ReviewContextValue = {
 
 const ReviewContext = createContext<ReviewContextValue | null>(null);
 
+// Trình duyệt đã lưu đánh giá từ trước vẫn nhận thêm các đánh giá mẫu (theo mã).
+function addMissingSeedReviews(saved: Review[]) {
+  const missing = seedReviews.filter(
+    (seed) => !saved.some((review) => review.id === seed.id),
+  );
+
+  return missing.length ? [...saved, ...missing] : saved;
+}
+
 // Đánh giá sản phẩm, lưu trong LocalStorage. Chỉ khách đã nhận hàng mới đánh giá được.
 export function ReviewProvider({ children }: { children: ReactNode }) {
   const { currentUser } = useAuth();
   const { orders } = useOrders();
   const [reviews, setReviews, isReady] = usePersistentState<Review[]>(
     STORAGE_KEYS.reviews,
-    [],
+    seedReviews,
     Array.isArray,
+    addMissingSeedReviews,
   );
 
   // Tính một lần cho cả trang, mỗi thẻ sản phẩm chỉ việc tra.
-  const sold = useMemo(() => getSoldCounts(orders), [orders]);
+  const { sold, bestSellerIds } = useMemo(() => getSalesRanking(orders), [orders]);
   const ratings = useMemo(() => getRatingSummaries(reviews), [reviews]);
 
   function getReviews(productId: string) {
@@ -111,9 +126,11 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
         getReviews,
         getRating: (productId) => ratings.get(productId) ?? EMPTY_RATING,
         getSold: (productId) => sold.get(productId) ?? 0,
+        bestSellerIds,
+        getRank: (productId) => bestSellerIds.indexOf(productId) + 1,
         getPermission,
         addReview,
-        resetReviews: () => setReviews([]),
+        resetReviews: () => setReviews(seedReviews),
       }}
     >
       {children}

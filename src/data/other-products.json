@@ -142,7 +142,6 @@
     "price": 8100,
     "oldPrice": 10500,
     "stock": 172,
-    "rank": 3,
     "description": [
       "Viết tốt trên bảng trắng, thủy tinh và các bề mặt nhẵn bóng, dễ lau sạch.",
       "Bề rộng nét viết 2.5mm, đóng hộp 10 cây, phù hợp lớp học và phòng họp."
@@ -191,7 +190,6 @@
     "alt": "Tập học sinh 96 trang 4 ô ly ngang 60 gsm Điểm 10",
     "price": 11000,
     "stock": 171,
-    "rank": 1,
     "description": [
       "Tập học sinh 96 trang, ô ly ngang rõ nét, dùng cho học sinh tiểu học và trung học.",
       "Mặt giấy chống lóa giúp đọc viết thoải mái, gáy dập ghim bền chắc."
@@ -488,7 +486,6 @@
     "alt": "Giấy in Double A A4 70gsm (500 tờ)",
     "price": 85000,
     "stock": 57,
-    "rank": 2,
     "description": [
       "Giấy A4 70gsm, ream 500 tờ, phù hợp in tài liệu hằng ngày.",
       "Bề mặt láng, chạy êm trên máy in và máy photocopy."
@@ -1229,7 +1226,6 @@
     "price": 450000,
     "oldPrice": 600000,
     "stock": 26,
-    "rank": 5,
     "description": [
       "Balo chống gù dòng Fancy, nhiều họa tiết cho bé chọn.",
       "Quai đeo điều chỉnh được, đệm lưng giúp giảm áp lực lên cột sống."
