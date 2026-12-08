@@ -2209,6 +2209,103 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
   background: #f8b931;
   color: #1f2933;
 }
+.card-rating strong {
+  color: #1f2933;
+}
+/* Phản hồi của cửa hàng dưới một đánh giá */
+.review-reply {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  background: #eef6ff;
+}
+.detail-panel .review-reply-head,
+.review-reply-head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--primary);
+  line-height: 1.5;
+}
+.detail-panel .review-reply-text,
+.review-reply-text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: inherit;
+  white-space: pre-line;
+}
+
+/* Ô chọn thương hiệu dạng thả xuống (trang danh mục) */
+.category-filter .brand-select {
+  position: relative;
+}
+.category-filter .brand-select > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.category-filter .brand-select[open] > summary {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #e6f2ff;
+}
+.category-filter .brand-select > summary.has-value {
+  color: var(--primary);
+  font-weight: bold;
+}
+.category-filter .brand-select > summary::after {
+  flex-shrink: 0;
+}
+.category-filter .brand-select-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 8px 24px #14365b26;
+}
+.category-filter .brand-select-list label {
+  min-height: 36px;
+  font-size: 14px;
+}
+.category-filter .brand-select-list input {
+  width: 16px;
+  height: 16px;
+}
+.brand-select-clear {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 0 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--primary);
+  cursor: pointer;
+}
+.brand-select-clear[hidden] {
+  display: none;
+}
 
 /* ============================================================
    Giao diện cho: thanh tài khoản, hộp thoại, form, trang tài khoản,
@@ -3600,6 +3697,88 @@ body.is-admin {
 .admin-two-col.even .panel > p.muted {
   margin: -10px 0 0;
   font-size: 14px;
+}
+
+/* ---------- Trang Đánh giá ---------- */
+.review-stats {
+  margin-bottom: 18px;
+}
+.admin-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.admin-review {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.admin-review-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.admin-review-head img {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+.admin-review-product {
+  font-weight: bold;
+  color: var(--dark);
+}
+.admin-review-product:hover {
+  color: var(--primary);
+}
+.admin-review .review-head {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.pill-unreplied {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #fff6d9;
+  font-size: 12px;
+  font-weight: bold;
+}
+.admin-review-text {
+  margin: 12px 0 0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.admin-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.admin-reply-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.admin-reply-form label {
+  font-size: 14px;
+  font-weight: bold;
+}
+.admin-reply-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.admin-reply-form textarea:focus {
+  outline: none;
+  border-color: var(--primary);
 }
 
 </style>
@@ -8560,6 +8739,8 @@ const STORAGE_KEYS = {
   vouchers: "khaihoanshop-html-vouchers",
   // Đánh giá sản phẩm của khách
   reviews: "khaihoanshop-html-reviews",
+  // Phiên bản bộ đánh giá mẫu đã nạp (xem phần Đánh giá sản phẩm)
+  reviewSeedVersion: "khaihoanshop-html-review-seed-version",
 };
 
 // Phí giao hàng cố định cho mọi đơn. Giảm giá chỉ có khi khách nhập mã giảm giá.
@@ -8993,6 +9174,30 @@ const seedOrders = [
   seedOrder("DH-2009", "u-lethic", "2026-11-21T02:05:00.000Z", "delivered", [
     ["so-cong-binder-campus-a5", 2],
     ["but-xoa-cp-02", 3],
+  ]),
+  // Thêm sau: khách mua lại các sản phẩm bán chạy (để có nhiều đánh giá hơn).
+  seedOrder("DH-2010", "u-lethic", "2026-10-08T02:15:00.000Z", "delivered", [
+    ["tap-thien-long-kindays-96-trang-nb-130", 5],
+    ["but-bi-tl-027", 10],
+    ["but-gel-thien-long-gel-070", 3],
+  ]),
+  seedOrder("DH-2011", "u-nguyenvana", "2026-10-14T06:40:00.000Z", "delivered", [
+    ["tap-thien-long-kindays-96-trang-nb-130", 10],
+    ["so-lo-xo-klong-b5-120-trang", 2],
+  ]),
+  seedOrder("DH-2012", "u-tranthib", "2026-10-22T03:30:00.000Z", "delivered", [
+    ["tap-diem-10-96-trang-tp-nb-072", 10],
+    ["but-bi-tl-027", 5],
+    ["but-xoa-cp-02", 2],
+  ]),
+  seedOrder("DH-2013", "u-lethic", "2026-11-12T08:05:00.000Z", "delivered", [
+    ["tap-diem-10-96-trang-tp-nb-072", 5],
+    ["so-lo-xo-klong-b5-120-trang", 1],
+    ["giay-in-double-a-a4-80gsm", 1],
+  ]),
+  seedOrder("DH-2014", "u-tranthib", "2026-11-25T01:50:00.000Z", "delivered", [
+    ["but-gel-thien-long-gel-070", 4],
+    ["giay-a4-80gsm-ik-copy", 2],
   ]),
 ];
 
@@ -9772,6 +9977,7 @@ const REVIEW_MAX_LENGTH = 500;
 
 // Đánh giá mẫu của các tài khoản mẫu: mỗi đánh giá ứng với một sản phẩm nằm trong
 // đơn "Đã giao hàng" của đúng tài khoản đó (giống src/data/seed-reviews.ts).
+// Mã đánh giá mẫu bắt đầu bằng "DG-"; đánh giá khách tự viết không có dấu gạch.
 const seedReviews = [
   {
     id: "DG-0001",
@@ -9780,7 +9986,7 @@ const seedReviews = [
     userName: "Nguyễn Văn A",
     rating: 5,
     comment: "Giấy trắng, dày, viết bút mực không bị lem. Con mình rất thích.",
-    createdAt: "2026-06-16T03:20:00.000Z",
+    createdAt: "2026-06-16T12:20:00.000Z",
   },
   {
     id: "DG-0002",
@@ -9789,7 +9995,7 @@ const seedReviews = [
     userName: "Nguyễn Văn A",
     rating: 5,
     comment: "Bút viết trơn, mực ra đều, giá rẻ. Mua nhiều dùng dần rất tiện.",
-    createdAt: "2026-06-16T03:25:00.000Z",
+    createdAt: "2026-06-16T12:24:00.000Z",
   },
   {
     id: "DG-0003",
@@ -9798,7 +10004,7 @@ const seedReviews = [
     userName: "Trần Thị B",
     rating: 5,
     comment: "Giấy in đẹp, trắng, không bị kẹt máy.",
-    createdAt: "2026-07-02T08:10:00.000Z",
+    createdAt: "2026-07-02T02:10:00.000Z",
   },
   {
     id: "DG-0004",
@@ -9807,7 +10013,7 @@ const seedReviews = [
     userName: "Trần Thị B",
     rating: 4,
     comment: "Nhỏ gọn, bấm chắc. Lúc đầu hơi cứng tay.",
-    createdAt: "2026-07-02T08:15:00.000Z",
+    createdAt: "2026-07-02T02:14:00.000Z",
   },
   {
     id: "DG-0005",
@@ -9816,28 +10022,37 @@ const seedReviews = [
     userName: "Nguyễn Văn A",
     rating: 4,
     comment: "Balo nhẹ, nhiều ngăn, màu đẹp giống hình.",
-    createdAt: "2026-07-20T12:00:00.000Z",
+    createdAt: "2026-07-19T13:05:00.000Z",
   },
   {
     id: "DG-0006",
+    productId: "hop-but-diem-10-tp-pca016",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Hộp bút nhiều ngăn, bé để vừa cả thước và gôm.",
+    createdAt: "2026-07-19T13:08:00.000Z",
+  },
+  {
+    id: "DG-0007",
     productId: "mau-nuoc-pentel-12-mau",
     userId: "u-lethic",
     userName: "Lê Thị C",
     rating: 5,
     comment: "Màu tươi, dễ pha. Shop đóng gói cẩn thận.",
-    createdAt: "2026-08-08T09:30:00.000Z",
+    createdAt: "2026-08-07T09:30:00.000Z",
   },
   {
-    id: "DG-0007",
+    id: "DG-0008",
     productId: "sap-24-mau-colokit-cr-c09",
     userId: "u-lethic",
     userName: "Lê Thị C",
     rating: 4,
     comment: "Sáp mềm, màu lên rõ, bé tô rất thích.",
-    createdAt: "2026-08-08T09:35:00.000Z",
+    createdAt: "2026-08-07T09:34:00.000Z",
   },
   {
-    id: "DG-0008",
+    id: "DG-0009",
     productId: "so-lo-xo-thien-long-a5-120-trang",
     userId: "u-tranthib",
     userName: "Trần Thị B",
@@ -9846,79 +10061,160 @@ const seedReviews = [
     createdAt: "2026-08-25T14:00:00.000Z",
   },
   {
-    id: "DG-0009",
+    id: "DG-0010",
     productId: "giay-in-double-a-a4-80gsm",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
     rating: 5,
     comment: "Giấy dày, in hai mặt không bị thấu.",
-    createdAt: "2026-09-14T02:40:00.000Z",
-  },
-  {
-    id: "DG-0010",
-    productId: "balo-thien-long-charmie-bp-039",
-    userId: "u-lethic",
-    userName: "Lê Thị C",
-    rating: 5,
-    comment: "Balo xinh, đeo êm vai, đựng được nhiều sách.",
-    createdAt: "2026-10-09T10:00:00.000Z",
+    createdAt: "2026-09-13T03:40:00.000Z",
   },
   {
     id: "DG-0011",
+    productId: "giay-in-double-a-a4-80gsm",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Văn phòng mình dùng loại này lâu rồi, in rất nét.",
+    createdAt: "2026-10-04T01:30:00.000Z",
+  },
+  {
+    id: "DG-0012",
     productId: "hop-but-diem-10-tp-pca016",
     userId: "u-lethic",
     userName: "Lê Thị C",
     rating: 4,
     comment: "Hộp bút dễ thương, khóa kéo chắc chắn.",
-    createdAt: "2026-10-09T10:05:00.000Z",
+    createdAt: "2026-10-09T11:00:00.000Z",
   },
   {
-    id: "DG-0012",
+    id: "DG-0013",
+    productId: "balo-thien-long-charmie-bp-039",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Balo xinh, đeo êm vai, đựng được nhiều sách.",
+    createdAt: "2026-10-09T11:03:00.000Z",
+  },
+  {
+    id: "DG-0014",
+    productId: "tap-thien-long-kindays-96-trang-nb-130",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Giấy ô ly rõ, bìa đẹp. Giao hơi lâu một chút.",
+    createdAt: "2026-10-12T04:10:00.000Z",
+  },
+  {
+    id: "DG-0015",
+    productId: "but-bi-tl-027",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Bút dùng tốt, chỉ là màu đỏ hơi nhạt so với mình nghĩ.",
+    createdAt: "2026-10-12T04:12:00.000Z",
+  },
+  {
+    id: "DG-0016",
+    productId: "but-gel-thien-long-gel-070",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Viết êm, mực đậm, cầm không mỏi tay.",
+    createdAt: "2026-10-12T04:15:00.000Z",
+  },
+  {
+    id: "DG-0017",
     productId: "but-bi-bizner-biz-01",
     userId: "u-tranthib",
     userName: "Trần Thị B",
     rating: 5,
     comment: "Bút cầm đầm tay, nhìn sang, hợp làm quà tặng.",
-    createdAt: "2026-10-15T07:20:00.000Z",
+    createdAt: "2026-10-14T07:20:00.000Z",
   },
   {
-    id: "DG-0013",
+    id: "DG-0018",
     productId: "so-lo-xo-klong-b5-120-trang",
     userId: "u-tranthib",
     userName: "Trần Thị B",
     rating: 4,
     comment: "Giấy caro rõ nét. Bìa hơi mỏng nhưng ổn so với giá.",
-    createdAt: "2026-10-15T07:25:00.000Z",
+    createdAt: "2026-10-14T07:25:00.000Z",
   },
   {
-    id: "DG-0014",
+    id: "DG-0019",
+    productId: "tap-thien-long-kindays-96-trang-nb-130",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Mua cho hai con, giấy dày, viết không bị nhòe.",
+    createdAt: "2026-10-18T13:45:00.000Z",
+  },
+  {
+    id: "DG-0020",
+    productId: "so-lo-xo-klong-b5-120-trang",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Sổ to, giấy caro đẹp, rất hợp để ghi chép.",
+    createdAt: "2026-10-18T13:48:00.000Z",
+  },
+  {
+    id: "DG-0021",
     productId: "but-gel-thien-long-gel-070",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
     rating: 4,
     comment: "Mực gel ra đều, khô nhanh, không lem tay.",
-    createdAt: "2026-10-23T13:10:00.000Z",
+    createdAt: "2026-10-23T12:10:00.000Z",
   },
   {
-    id: "DG-0015",
+    id: "DG-0022",
     productId: "may-tinh-van-phong-thien-long-flexio-cal-009",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
     rating: 3,
     comment: "Dùng ổn, màn hình rõ nhưng phím hơi nhỏ với tay mình.",
-    createdAt: "2026-10-23T13:15:00.000Z",
+    createdAt: "2026-10-23T12:14:00.000Z",
   },
   {
-    id: "DG-0016",
+    id: "DG-0023",
+    productId: "tap-diem-10-96-trang-tp-nb-072",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Tập ổn, giá tốt. Mong shop có thêm mẫu bìa.",
+    createdAt: "2026-10-26T02:00:00.000Z",
+  },
+  {
+    id: "DG-0024",
+    productId: "but-bi-tl-027",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Bút quen thuộc, viết bền. Giao hàng nhanh.",
+    createdAt: "2026-10-26T02:03:00.000Z",
+  },
+  {
+    id: "DG-0025",
+    productId: "but-xoa-cp-02",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Xóa sạch, khô nhanh, đầu kim nhỏ dễ dùng.",
+    createdAt: "2026-10-26T02:06:00.000Z",
+  },
+  {
+    id: "DG-0026",
     productId: "but-long-mau-fiber-brush-colokit-classic",
     userId: "u-tranthib",
     userName: "Trần Thị B",
     rating: 5,
     comment: "Đầu cọ mềm, màu tươi, viết thư pháp rất đẹp.",
-    createdAt: "2026-10-29T03:00:00.000Z",
+    createdAt: "2026-10-30T03:00:00.000Z",
   },
   {
-    id: "DG-0017",
+    id: "DG-0027",
     productId: "balo-chong-gu-clever-hippo-fancy",
     userId: "u-lethic",
     userName: "Lê Thị C",
@@ -9927,7 +10223,7 @@ const seedReviews = [
     createdAt: "2026-11-06T11:45:00.000Z",
   },
   {
-    id: "DG-0018",
+    id: "DG-0028",
     productId: "giay-a4-80gsm-ik-copy",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
@@ -9936,7 +10232,34 @@ const seedReviews = [
     createdAt: "2026-11-13T09:00:00.000Z",
   },
   {
-    id: "DG-0019",
+    id: "DG-0029",
+    productId: "tap-diem-10-96-trang-tp-nb-072",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Lần thứ hai mua, vẫn chất lượng như lần đầu.",
+    createdAt: "2026-11-16T10:20:00.000Z",
+  },
+  {
+    id: "DG-0030",
+    productId: "so-lo-xo-klong-b5-120-trang",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Sổ đẹp, gáy chắc. Màu bìa hơi khác ảnh một chút.",
+    createdAt: "2026-11-16T10:23:00.000Z",
+  },
+  {
+    id: "DG-0031",
+    productId: "giay-in-double-a-a4-80gsm",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Giấy tốt nhưng giá hơi cao so với loại khác.",
+    createdAt: "2026-11-16T10:26:00.000Z",
+  },
+  {
+    id: "DG-0032",
     productId: "tap-thien-long-kindays-96-trang-nb-130",
     userId: "u-tranthib",
     userName: "Trần Thị B",
@@ -9945,7 +10268,7 @@ const seedReviews = [
     createdAt: "2026-11-19T06:30:00.000Z",
   },
   {
-    id: "DG-0020",
+    id: "DG-0033",
     productId: "so-cong-binder-campus-a5",
     userId: "u-lethic",
     userName: "Lê Thị C",
@@ -9953,16 +10276,54 @@ const seedReviews = [
     comment: "Sổ còng tiện thay giấy, bìa đẹp và cứng cáp.",
     createdAt: "2026-11-24T08:00:00.000Z",
   },
+  {
+    id: "DG-0034",
+    productId: "but-xoa-cp-02",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Bút xóa tốt, không bị vón, xóa trên giấy mỏng vẫn đẹp.",
+    createdAt: "2026-11-24T08:04:00.000Z",
+  },
+  {
+    id: "DG-0035",
+    productId: "but-gel-thien-long-gel-070",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Mua thêm lần nữa vì viết rất thích, mực xanh đẹp.",
+    createdAt: "2026-11-29T02:30:00.000Z",
+  },
+  {
+    id: "DG-0036",
+    productId: "giay-a4-80gsm-ik-copy",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Giấy trắng, in đẹp, đóng gói kỹ.",
+    createdAt: "2026-11-29T02:33:00.000Z",
+  },
 ];
 
 let reviews = loadList(STORAGE_KEYS.reviews, seedReviews);
 
-// Trình duyệt đã lưu đánh giá từ trước vẫn nhận thêm các đánh giá mẫu (theo mã).
-reviews = reviews.concat(
-  seedReviews
-    .filter((seed) => !reviews.some((review) => review.id === seed.id))
-    .map(clone),
-);
+// Tăng số này mỗi khi sửa bộ đánh giá mẫu.
+const REVIEW_SEED_VERSION = "2";
+
+// Trình duyệt còn bộ đánh giá mẫu cũ thì thay bằng bộ mới, giữ nguyên đánh giá khách
+// tự viết. Chỉ làm một lần cho mỗi phiên bản, để đánh giá mẫu Admin đã xóa hoặc đã trả lời
+// không bị nạp lại.
+try {
+  if (localStorage.getItem(STORAGE_KEYS.reviewSeedVersion) !== REVIEW_SEED_VERSION) {
+    reviews = reviews
+      .filter((review) => !review.id.startsWith("DG-"))
+      .concat(clone(seedReviews));
+    saveList(STORAGE_KEYS.reviews, reviews);
+    localStorage.setItem(STORAGE_KEYS.reviewSeedVersion, REVIEW_SEED_VERSION);
+  }
+} catch {
+  // LocalStorage bị chặn: vẫn dùng dữ liệu đang có trong trang.
+}
 
 // Số sản phẩm trong mục "Sản phẩm bán chạy" ở trang chủ (Top 1 – Top 8).
 const BEST_SELLER_COUNT = 8;
@@ -10063,6 +10424,46 @@ function reviewPermission(productId) {
   }
 
   return hasPurchased(user, productId) ? "allowed" : "not-purchased";
+}
+
+// ---------- Admin: trả lời, xóa phản hồi, xóa đánh giá ----------
+
+function replyReview(reviewId, text) {
+  const reply = String(text || "").trim();
+
+  if (!reply) {
+    return { ok: false, message: "Vui lòng nhập nội dung phản hồi." };
+  }
+
+  if (reply.length > REVIEW_MAX_LENGTH) {
+    return { ok: false, message: "Phản hồi tối đa " + REVIEW_MAX_LENGTH + " ký tự." };
+  }
+
+  reviews = reviews.map((review) =>
+    review.id === reviewId
+      ? { ...review, reply: { text: reply, createdAt: new Date().toISOString() } }
+      : review,
+  );
+  commit(STORAGE_KEYS.reviews, reviews);
+
+  return { ok: true };
+}
+
+function removeReply(reviewId) {
+  reviews = reviews.map((review) => {
+    if (review.id !== reviewId) return review;
+
+    const copy = { ...review };
+    delete copy.reply;
+
+    return copy;
+  });
+  commit(STORAGE_KEYS.reviews, reviews);
+}
+
+function deleteReview(reviewId) {
+  reviews = reviews.filter((review) => review.id !== reviewId);
+  commit(STORAGE_KEYS.reviews, reviews);
 }
 
 function addReview(productId, rating, comment) {
@@ -12058,6 +12459,7 @@ const adminSections = [
   { id: "don-hang", label: "Đơn hàng", icon: "▣", href: "#quan-tri/don-hang" },
   { id: "nguoi-dung", label: "Người dùng", icon: "☺", href: "#quan-tri/nguoi-dung" },
   { id: "ma-giam-gia", label: "Mã giảm giá", icon: "%", href: "#quan-tri/ma-giam-gia" },
+  { id: "danh-gia", label: "Đánh giá", icon: "✉", href: "#quan-tri/danh-gia" },
   { id: "thong-ke", label: "Thống kê", icon: "★", href: "#quan-tri/thong-ke" },
 ];
 
@@ -12074,6 +12476,10 @@ const adminState = {
   salesSort: "sold",
   // Trang thống kê: "since-start" (từ 28/09/2026) hoặc "all" (toàn bộ thời gian)
   salesPeriod: "since-start",
+  // Trang đánh giá: lọc số sao, lọc đã / chưa trả lời, đánh giá đang viết phản hồi
+  reviewStars: "all",
+  reviewReply: "all",
+  replyingId: null,
 };
 
 function resetAdminFilters() {
@@ -12085,6 +12491,9 @@ function resetAdminFilters() {
   adminState.expandedCategoryId = null;
   adminState.salesSort = "sold";
   adminState.salesPeriod = "since-start";
+  adminState.reviewStars = "all";
+  adminState.reviewReply = "all";
+  adminState.replyingId = null;
 }
 
 // ---------- Khung trang quản trị ----------
@@ -12222,6 +12631,7 @@ function adminSectionHtml(sectionId) {
   if (sectionId === "nguoi-dung") return usersSectionHtml();
   if (sectionId === "thong-ke") return salesStatsHtml();
   if (sectionId === "ma-giam-gia") return vouchersSectionHtml();
+  if (sectionId === "danh-gia") return reviewsSectionHtml();
 
   return dashboardHtml();
 }
@@ -12232,6 +12642,7 @@ function refreshAdminTable() {
   if (adminState.section === "danh-muc") refreshCategoriesTable();
   if (adminState.section === "don-hang") refreshOrdersTable();
   if (adminState.section === "nguoi-dung") refreshUsersTable();
+  if (adminState.section === "danh-gia") refreshReviewsList();
 }
 
 function rerenderAdmin() {
@@ -13003,6 +13414,268 @@ actions["voucher-delete"] = (button) => {
       deleteVoucher(code);
       rerenderAdmin();
       toast("Đã xóa mã giảm giá.");
+    },
+  });
+};
+
+// ---------- Đánh giá sản phẩm ----------
+// Admin xem đánh giá của khách, trả lời, sửa / xóa phản hồi, xóa đánh giá.
+
+function reviewProductName(productId) {
+  const product = getProduct(productId);
+
+  return product ? product.name : "Sản phẩm đã xóa";
+}
+
+function reviewsSectionHtml() {
+  const unreplied = reviews.filter((review) => !review.reply).length;
+  const average = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : 0;
+
+  return /* HTML */ `
+    ${pageHeaderHtml(
+      "Đánh giá sản phẩm",
+      "Đánh giá của khách đã nhận hàng. Admin có thể trả lời, sửa phản hồi hoặc xóa đánh giá.",
+    )}
+    <div class="stat-grid review-stats">
+      ${statCardHtml("Tổng số đánh giá", reviews.length.toLocaleString("vi-VN"), "✉")}
+      ${statCardHtml(
+        "Điểm trung bình",
+        reviews.length
+          ? (Math.round(average * 10) / 10).toLocaleString("vi-VN") + " / 5"
+          : "—",
+        "★",
+      )}
+      ${statCardHtml("Chưa trả lời", unreplied.toLocaleString("vi-VN"), "!")}
+    </div>
+    <div class="admin-toolbar">
+      <input
+        type="search"
+        aria-label="Tìm đánh giá"
+        placeholder="Tìm theo sản phẩm, tên khách, nội dung..."
+        value="${esc(adminState.search)}"
+        data-admin-filter="search"
+      />
+      ${filterSelectHtml(
+        "reviewStars",
+        "Lọc theo số sao",
+        [{ value: "all", label: "Tất cả số sao" }].concat(
+          [5, 4, 3, 2, 1].map((star) => ({
+            value: String(star),
+            label: star + " sao",
+          })),
+        ),
+        adminState.reviewStars,
+      )}
+      ${filterSelectHtml(
+        "reviewReply",
+        "Lọc theo phản hồi",
+        [
+          { value: "all", label: "Tất cả phản hồi" },
+          { value: "unreplied", label: "Chưa trả lời" },
+          { value: "replied", label: "Đã trả lời" },
+        ],
+        adminState.reviewReply,
+      )}
+    </div>
+    <p
+      class="muted"
+      id="admin-count"
+    ></p>
+    <div id="admin-table"></div>
+  `;
+}
+
+function adminReviewHtml(review) {
+  const product = getProduct(review.productId);
+  const editing = adminState.replyingId === review.id;
+
+  return /* HTML */ `
+    <li class="admin-review">
+      <div class="admin-review-head">
+        ${product ? '<img src="' + imageSrc(product.image) + '" alt="" />' : ""}
+        <div>
+          ${product
+            ? '<a href="#san-pham/' +
+              encodeURIComponent(product.id) +
+              '" class="admin-review-product">' +
+              esc(product.name) +
+              "</a>"
+            : '<p class="muted">Sản phẩm đã xóa</p>'}
+          <div class="review-head">
+            <strong>${esc(review.userName)}</strong>
+            ${starsHtml(review.rating)}
+            <span class="muted">${formatDateTime(review.createdAt)}</span>
+            ${review.reply ? "" : '<span class="pill-unreplied">Chưa trả lời</span>'}
+          </div>
+        </div>
+      </div>
+      <p class="admin-review-text">
+        ${review.comment
+          ? esc(review.comment)
+          : '<span class="muted">(Khách chỉ chấm sao)</span>'}
+      </p>
+      ${review.reply && !editing ? replyHtml(review.reply) : ""}
+      ${editing
+        ? /* HTML */ `
+            <form
+              class="admin-reply-form"
+              data-form="review-reply"
+              data-review="${esc(review.id)}"
+              novalidate
+            >
+              <label for="reply-${esc(review.id)}">Phản hồi của cửa hàng</label>
+              <textarea
+                id="reply-${esc(review.id)}"
+                name="reply"
+                rows="3"
+                maxlength="${REVIEW_MAX_LENGTH}"
+                placeholder="Cảm ơn bạn đã tin tưởng KhaiHoanShop…"
+              >
+${review.reply ? esc(review.reply.text) : ""}</textarea
+              >
+              <p
+                class="form-error"
+                data-form-error
+                role="alert"
+              ></p>
+              <div class="admin-review-actions">
+                <button
+                  type="submit"
+                  class="btn small"
+                >
+                  Lưu phản hồi
+                </button>
+                <button
+                  type="button"
+                  class="btn light small"
+                  data-action="review-reply-cancel"
+                >
+                  Hủy
+                </button>
+              </div>
+            </form>
+          `
+        : /* HTML */ `
+            <div class="admin-review-actions">
+              <button
+                type="button"
+                class="btn light small"
+                data-action="review-reply-open"
+                data-review="${esc(review.id)}"
+              >
+                ${review.reply ? "Sửa phản hồi" : "Trả lời"}
+              </button>
+              ${review.reply
+                ? '<button type="button" class="btn light small" data-action="review-reply-delete" data-review="' +
+                  esc(review.id) +
+                  '">Xóa phản hồi</button>'
+                : ""}
+              <button
+                type="button"
+                class="btn light small danger-text"
+                data-action="review-delete"
+                data-review="${esc(review.id)}"
+              >
+                Xóa đánh giá
+              </button>
+            </div>
+          `}
+    </li>
+  `;
+}
+
+function refreshReviewsList() {
+  const needle = simplify(adminState.search.trim());
+  const visible = reviews
+    .filter(
+      (review) =>
+        (!needle ||
+          simplify(
+            reviewProductName(review.productId) +
+              " " +
+              review.userName +
+              " " +
+              review.comment,
+          ).includes(needle)) &&
+        (adminState.reviewStars === "all" ||
+          review.rating === Number(adminState.reviewStars)) &&
+        (adminState.reviewReply === "all" ||
+          (adminState.reviewReply === "replied") === Boolean(review.reply)),
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  document.getElementById("admin-count").innerHTML =
+    "Hiển thị <strong>" +
+    visible.length +
+    "</strong> / " +
+    reviews.length +
+    " đánh giá";
+  document.getElementById("admin-table").innerHTML = visible.length
+    ? '<ul class="admin-review-list">' + visible.map(adminReviewHtml).join("") + "</ul>"
+    : '<p class="panel empty-note">Không có đánh giá nào.</p>';
+
+  const textarea = document.querySelector(".admin-reply-form textarea");
+  if (textarea) {
+    textarea.value = textarea.value.trim();
+    textarea.focus();
+  }
+}
+
+actions["review-reply-open"] = (button) => {
+  adminState.replyingId = button.dataset.review;
+  refreshReviewsList();
+};
+
+actions["review-reply-cancel"] = () => {
+  adminState.replyingId = null;
+  refreshReviewsList();
+};
+
+formHandlers["review-reply"] = (form) => {
+  const result = replyReview(form.dataset.review, form.elements.reply.value);
+
+  if (!result.ok) {
+    form.querySelector("[data-form-error]").textContent = result.message;
+    return;
+  }
+
+  adminState.replyingId = null;
+  rerenderAdmin();
+  toast("Đã lưu phản hồi.");
+};
+
+actions["review-reply-delete"] = (button) => {
+  const id = button.dataset.review;
+
+  confirmDialog({
+    title: "Xóa phản hồi",
+    message: "Xóa phản hồi của cửa hàng cho đánh giá này?",
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      removeReply(id);
+      rerenderAdmin();
+      toast("Đã xóa phản hồi.");
+    },
+  });
+};
+
+actions["review-delete"] = (button) => {
+  const id = button.dataset.review;
+
+  confirmDialog({
+    title: "Xóa đánh giá",
+    message:
+      "Xóa đánh giá này? Đánh giá sẽ biến mất khỏi trang sản phẩm và điểm trung bình được tính lại.",
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      if (adminState.replyingId === id) adminState.replyingId = null;
+      deleteReview(id);
+      rerenderAdmin();
+      toast("Đã xóa đánh giá.");
     },
   });
 };
@@ -14233,6 +14906,9 @@ const card = (p) => /* HTML */ `
           : ""}
       </div>
       <div class="card-rating">
+        ${ratingOf(p.id).count
+          ? "<strong>" + ratingOf(p.id).average.toLocaleString("vi-VN") + "</strong>"
+          : ""}
         ${starsHtml(ratingOf(p.id).average)}
         <span>(${ratingOf(p.id).count})</span>
       </div>
@@ -15232,12 +15908,13 @@ function reviewsHtml(product) {
                   <div class="review-head">
                     <strong>${esc(review.userName)}</strong>
                     ${starsHtml(review.rating)}
-                    <span class="muted">${formatDate(review.createdAt)}</span>
+                    <span class="muted">${formatDateTime(review.createdAt)}</span>
                   </div>
                   <p class="review-bought">✓ Đã mua hàng</p>
                   ${review.comment
                     ? '<p class="review-text">' + esc(review.comment) + "</p>"
                     : ""}
+                  ${review.reply ? replyHtml(review.reply) : ""}
                 </li>
               `,
             )
@@ -15245,6 +15922,18 @@ function reviewsHtml(product) {
           "</ul>"
         : ""}
     </section>
+  `;
+}
+
+// Phản hồi của cửa hàng dưới một đánh giá (dùng ở trang sản phẩm và trang quản trị).
+function replyHtml(reply) {
+  return /* HTML */ `
+    <div class="review-reply">
+      <p class="review-reply-head">
+        Phản hồi của KhaiHoanShop · ${formatDateTime(reply.createdAt)}
+      </p>
+      <p class="review-reply-text">${esc(reply.text)}</p>
+    </div>
   `;
 }
 
@@ -15349,6 +16038,18 @@ function categoryProducts() {
 function refreshCategory() {
   const list = categoryProducts(),
     s = categoryState;
+  // Dòng tóm tắt của ô chọn thương hiệu
+  const brandSummary = document.getElementById("brand-select-summary");
+  if (brandSummary) {
+    brandSummary.textContent = !s.brands.length
+      ? "Tất cả thương hiệu"
+      : s.brands.length <= 2
+        ? s.brands.join(", ")
+        : "Đã chọn " + s.brands.length + " thương hiệu";
+    brandSummary.classList.toggle("has-value", s.brands.length > 0);
+    brandSummary.parentElement.querySelector(".brand-select-clear").hidden =
+      !s.brands.length;
+  }
   document.getElementById("category-grid").innerHTML = list.length
     ? list.map(card).join("")
     : '<p class="empty">Không có sản phẩm phù hợp. Hãy bỏ bớt bộ lọc.</p>';
@@ -15409,7 +16110,20 @@ function renderCategory(category, search) {
             >
               <summary>Nhãn hàng</summary>
               <div>
-                ${brands.map((b) => checkbox("data-category-brand", b, b)).join("")}
+                <details class="brand-select">
+                  <summary id="brand-select-summary">Tất cả thương hiệu</summary>
+                  <div class="brand-select-list">
+                    ${brands.map((b) => checkbox("data-category-brand", b, b)).join("")}
+                    <button
+                      type="button"
+                      class="brand-select-clear"
+                      data-category-clear="brands"
+                      hidden
+                    >
+                      Bỏ chọn tất cả
+                    </button>
+                  </div>
+                </details>
               </div>
             </details>
             <details
@@ -15470,6 +16184,14 @@ categoryRoot.addEventListener("change", (event) => {
 categoryRoot.addEventListener("click", (event) => {
   const clear = event.target.closest("[data-category-clear]");
   if (!clear) return;
+  if (clear.dataset.categoryClear === "brands") {
+    categoryState.brands = [];
+    categoryRoot
+      .querySelectorAll("[data-category-brand]")
+      .forEach((box) => (box.checked = false));
+    refreshCategory();
+    return;
+  }
   categoryState.search = "";
   if (clear.dataset.categoryClear === "all") {
     categoryState.brands = [];
@@ -15479,6 +16201,19 @@ categoryRoot.addEventListener("click", (event) => {
       .forEach((box) => (box.checked = false));
   }
   refreshCategory();
+});
+// Bấm ra ngoài hoặc nhấn Esc thì đóng ô chọn thương hiệu.
+document.addEventListener("click", (event) => {
+  document.querySelectorAll("details.brand-select[open]").forEach((select) => {
+    if (!select.contains(event.target)) select.open = false;
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    document
+      .querySelectorAll("details.brand-select[open]")
+      .forEach((select) => (select.open = false));
+  }
 });
 function route() {
   const hash = location.hash;

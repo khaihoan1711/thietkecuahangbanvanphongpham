@@ -15,6 +15,7 @@ const adminSections = [
   { id: "don-hang", label: "Đơn hàng", icon: "▣", href: "#quan-tri/don-hang" },
   { id: "nguoi-dung", label: "Người dùng", icon: "☺", href: "#quan-tri/nguoi-dung" },
   { id: "ma-giam-gia", label: "Mã giảm giá", icon: "%", href: "#quan-tri/ma-giam-gia" },
+  { id: "danh-gia", label: "Đánh giá", icon: "✉", href: "#quan-tri/danh-gia" },
   { id: "thong-ke", label: "Thống kê", icon: "★", href: "#quan-tri/thong-ke" },
 ];
 
@@ -31,6 +32,10 @@ const adminState = {
   salesSort: "sold",
   // Trang thống kê: "since-start" (từ 28/09/2026) hoặc "all" (toàn bộ thời gian)
   salesPeriod: "since-start",
+  // Trang đánh giá: lọc số sao, lọc đã / chưa trả lời, đánh giá đang viết phản hồi
+  reviewStars: "all",
+  reviewReply: "all",
+  replyingId: null,
 };
 
 function resetAdminFilters() {
@@ -42,6 +47,9 @@ function resetAdminFilters() {
   adminState.expandedCategoryId = null;
   adminState.salesSort = "sold";
   adminState.salesPeriod = "since-start";
+  adminState.reviewStars = "all";
+  adminState.reviewReply = "all";
+  adminState.replyingId = null;
 }
 
 // ---------- Khung trang quản trị ----------
@@ -179,6 +187,7 @@ function adminSectionHtml(sectionId) {
   if (sectionId === "nguoi-dung") return usersSectionHtml();
   if (sectionId === "thong-ke") return salesStatsHtml();
   if (sectionId === "ma-giam-gia") return vouchersSectionHtml();
+  if (sectionId === "danh-gia") return reviewsSectionHtml();
 
   return dashboardHtml();
 }
@@ -189,6 +198,7 @@ function refreshAdminTable() {
   if (adminState.section === "danh-muc") refreshCategoriesTable();
   if (adminState.section === "don-hang") refreshOrdersTable();
   if (adminState.section === "nguoi-dung") refreshUsersTable();
+  if (adminState.section === "danh-gia") refreshReviewsList();
 }
 
 function rerenderAdmin() {
@@ -960,6 +970,268 @@ actions["voucher-delete"] = (button) => {
       deleteVoucher(code);
       rerenderAdmin();
       toast("Đã xóa mã giảm giá.");
+    },
+  });
+};
+
+// ---------- Đánh giá sản phẩm ----------
+// Admin xem đánh giá của khách, trả lời, sửa / xóa phản hồi, xóa đánh giá.
+
+function reviewProductName(productId) {
+  const product = getProduct(productId);
+
+  return product ? product.name : "Sản phẩm đã xóa";
+}
+
+function reviewsSectionHtml() {
+  const unreplied = reviews.filter((review) => !review.reply).length;
+  const average = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : 0;
+
+  return /* HTML */ `
+    ${pageHeaderHtml(
+      "Đánh giá sản phẩm",
+      "Đánh giá của khách đã nhận hàng. Admin có thể trả lời, sửa phản hồi hoặc xóa đánh giá.",
+    )}
+    <div class="stat-grid review-stats">
+      ${statCardHtml("Tổng số đánh giá", reviews.length.toLocaleString("vi-VN"), "✉")}
+      ${statCardHtml(
+        "Điểm trung bình",
+        reviews.length
+          ? (Math.round(average * 10) / 10).toLocaleString("vi-VN") + " / 5"
+          : "—",
+        "★",
+      )}
+      ${statCardHtml("Chưa trả lời", unreplied.toLocaleString("vi-VN"), "!")}
+    </div>
+    <div class="admin-toolbar">
+      <input
+        type="search"
+        aria-label="Tìm đánh giá"
+        placeholder="Tìm theo sản phẩm, tên khách, nội dung..."
+        value="${esc(adminState.search)}"
+        data-admin-filter="search"
+      />
+      ${filterSelectHtml(
+        "reviewStars",
+        "Lọc theo số sao",
+        [{ value: "all", label: "Tất cả số sao" }].concat(
+          [5, 4, 3, 2, 1].map((star) => ({
+            value: String(star),
+            label: star + " sao",
+          })),
+        ),
+        adminState.reviewStars,
+      )}
+      ${filterSelectHtml(
+        "reviewReply",
+        "Lọc theo phản hồi",
+        [
+          { value: "all", label: "Tất cả phản hồi" },
+          { value: "unreplied", label: "Chưa trả lời" },
+          { value: "replied", label: "Đã trả lời" },
+        ],
+        adminState.reviewReply,
+      )}
+    </div>
+    <p
+      class="muted"
+      id="admin-count"
+    ></p>
+    <div id="admin-table"></div>
+  `;
+}
+
+function adminReviewHtml(review) {
+  const product = getProduct(review.productId);
+  const editing = adminState.replyingId === review.id;
+
+  return /* HTML */ `
+    <li class="admin-review">
+      <div class="admin-review-head">
+        ${product ? '<img src="' + imageSrc(product.image) + '" alt="" />' : ""}
+        <div>
+          ${product
+            ? '<a href="#san-pham/' +
+              encodeURIComponent(product.id) +
+              '" class="admin-review-product">' +
+              esc(product.name) +
+              "</a>"
+            : '<p class="muted">Sản phẩm đã xóa</p>'}
+          <div class="review-head">
+            <strong>${esc(review.userName)}</strong>
+            ${starsHtml(review.rating)}
+            <span class="muted">${formatDateTime(review.createdAt)}</span>
+            ${review.reply ? "" : '<span class="pill-unreplied">Chưa trả lời</span>'}
+          </div>
+        </div>
+      </div>
+      <p class="admin-review-text">
+        ${review.comment
+          ? esc(review.comment)
+          : '<span class="muted">(Khách chỉ chấm sao)</span>'}
+      </p>
+      ${review.reply && !editing ? replyHtml(review.reply) : ""}
+      ${editing
+        ? /* HTML */ `
+            <form
+              class="admin-reply-form"
+              data-form="review-reply"
+              data-review="${esc(review.id)}"
+              novalidate
+            >
+              <label for="reply-${esc(review.id)}">Phản hồi của cửa hàng</label>
+              <textarea
+                id="reply-${esc(review.id)}"
+                name="reply"
+                rows="3"
+                maxlength="${REVIEW_MAX_LENGTH}"
+                placeholder="Cảm ơn bạn đã tin tưởng KhaiHoanShop…"
+              >
+${review.reply ? esc(review.reply.text) : ""}</textarea
+              >
+              <p
+                class="form-error"
+                data-form-error
+                role="alert"
+              ></p>
+              <div class="admin-review-actions">
+                <button
+                  type="submit"
+                  class="btn small"
+                >
+                  Lưu phản hồi
+                </button>
+                <button
+                  type="button"
+                  class="btn light small"
+                  data-action="review-reply-cancel"
+                >
+                  Hủy
+                </button>
+              </div>
+            </form>
+          `
+        : /* HTML */ `
+            <div class="admin-review-actions">
+              <button
+                type="button"
+                class="btn light small"
+                data-action="review-reply-open"
+                data-review="${esc(review.id)}"
+              >
+                ${review.reply ? "Sửa phản hồi" : "Trả lời"}
+              </button>
+              ${review.reply
+                ? '<button type="button" class="btn light small" data-action="review-reply-delete" data-review="' +
+                  esc(review.id) +
+                  '">Xóa phản hồi</button>'
+                : ""}
+              <button
+                type="button"
+                class="btn light small danger-text"
+                data-action="review-delete"
+                data-review="${esc(review.id)}"
+              >
+                Xóa đánh giá
+              </button>
+            </div>
+          `}
+    </li>
+  `;
+}
+
+function refreshReviewsList() {
+  const needle = simplify(adminState.search.trim());
+  const visible = reviews
+    .filter(
+      (review) =>
+        (!needle ||
+          simplify(
+            reviewProductName(review.productId) +
+              " " +
+              review.userName +
+              " " +
+              review.comment,
+          ).includes(needle)) &&
+        (adminState.reviewStars === "all" ||
+          review.rating === Number(adminState.reviewStars)) &&
+        (adminState.reviewReply === "all" ||
+          (adminState.reviewReply === "replied") === Boolean(review.reply)),
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  document.getElementById("admin-count").innerHTML =
+    "Hiển thị <strong>" +
+    visible.length +
+    "</strong> / " +
+    reviews.length +
+    " đánh giá";
+  document.getElementById("admin-table").innerHTML = visible.length
+    ? '<ul class="admin-review-list">' + visible.map(adminReviewHtml).join("") + "</ul>"
+    : '<p class="panel empty-note">Không có đánh giá nào.</p>';
+
+  const textarea = document.querySelector(".admin-reply-form textarea");
+  if (textarea) {
+    textarea.value = textarea.value.trim();
+    textarea.focus();
+  }
+}
+
+actions["review-reply-open"] = (button) => {
+  adminState.replyingId = button.dataset.review;
+  refreshReviewsList();
+};
+
+actions["review-reply-cancel"] = () => {
+  adminState.replyingId = null;
+  refreshReviewsList();
+};
+
+formHandlers["review-reply"] = (form) => {
+  const result = replyReview(form.dataset.review, form.elements.reply.value);
+
+  if (!result.ok) {
+    form.querySelector("[data-form-error]").textContent = result.message;
+    return;
+  }
+
+  adminState.replyingId = null;
+  rerenderAdmin();
+  toast("Đã lưu phản hồi.");
+};
+
+actions["review-reply-delete"] = (button) => {
+  const id = button.dataset.review;
+
+  confirmDialog({
+    title: "Xóa phản hồi",
+    message: "Xóa phản hồi của cửa hàng cho đánh giá này?",
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      removeReply(id);
+      rerenderAdmin();
+      toast("Đã xóa phản hồi.");
+    },
+  });
+};
+
+actions["review-delete"] = (button) => {
+  const id = button.dataset.review;
+
+  confirmDialog({
+    title: "Xóa đánh giá",
+    message:
+      "Xóa đánh giá này? Đánh giá sẽ biến mất khỏi trang sản phẩm và điểm trung bình được tính lại.",
+    confirmLabel: "Xóa",
+    danger: true,
+    onConfirm: () => {
+      if (adminState.replyingId === id) adminState.replyingId = null;
+      deleteReview(id);
+      rerenderAdmin();
+      toast("Đã xóa đánh giá.");
     },
   });
 };

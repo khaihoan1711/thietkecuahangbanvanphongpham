@@ -20,6 +20,8 @@ const STORAGE_KEYS = {
   vouchers: "khaihoanshop-html-vouchers",
   // Đánh giá sản phẩm của khách
   reviews: "khaihoanshop-html-reviews",
+  // Phiên bản bộ đánh giá mẫu đã nạp (xem phần Đánh giá sản phẩm)
+  reviewSeedVersion: "khaihoanshop-html-review-seed-version",
 };
 
 // Phí giao hàng cố định cho mọi đơn. Giảm giá chỉ có khi khách nhập mã giảm giá.
@@ -453,6 +455,30 @@ const seedOrders = [
   seedOrder("DH-2009", "u-lethic", "2026-11-21T02:05:00.000Z", "delivered", [
     ["so-cong-binder-campus-a5", 2],
     ["but-xoa-cp-02", 3],
+  ]),
+  // Thêm sau: khách mua lại các sản phẩm bán chạy (để có nhiều đánh giá hơn).
+  seedOrder("DH-2010", "u-lethic", "2026-10-08T02:15:00.000Z", "delivered", [
+    ["tap-thien-long-kindays-96-trang-nb-130", 5],
+    ["but-bi-tl-027", 10],
+    ["but-gel-thien-long-gel-070", 3],
+  ]),
+  seedOrder("DH-2011", "u-nguyenvana", "2026-10-14T06:40:00.000Z", "delivered", [
+    ["tap-thien-long-kindays-96-trang-nb-130", 10],
+    ["so-lo-xo-klong-b5-120-trang", 2],
+  ]),
+  seedOrder("DH-2012", "u-tranthib", "2026-10-22T03:30:00.000Z", "delivered", [
+    ["tap-diem-10-96-trang-tp-nb-072", 10],
+    ["but-bi-tl-027", 5],
+    ["but-xoa-cp-02", 2],
+  ]),
+  seedOrder("DH-2013", "u-lethic", "2026-11-12T08:05:00.000Z", "delivered", [
+    ["tap-diem-10-96-trang-tp-nb-072", 5],
+    ["so-lo-xo-klong-b5-120-trang", 1],
+    ["giay-in-double-a-a4-80gsm", 1],
+  ]),
+  seedOrder("DH-2014", "u-tranthib", "2026-11-25T01:50:00.000Z", "delivered", [
+    ["but-gel-thien-long-gel-070", 4],
+    ["giay-a4-80gsm-ik-copy", 2],
   ]),
 ];
 
@@ -1232,6 +1258,7 @@ const REVIEW_MAX_LENGTH = 500;
 
 // Đánh giá mẫu của các tài khoản mẫu: mỗi đánh giá ứng với một sản phẩm nằm trong
 // đơn "Đã giao hàng" của đúng tài khoản đó (giống src/data/seed-reviews.ts).
+// Mã đánh giá mẫu bắt đầu bằng "DG-"; đánh giá khách tự viết không có dấu gạch.
 const seedReviews = [
   {
     id: "DG-0001",
@@ -1240,7 +1267,7 @@ const seedReviews = [
     userName: "Nguyễn Văn A",
     rating: 5,
     comment: "Giấy trắng, dày, viết bút mực không bị lem. Con mình rất thích.",
-    createdAt: "2026-06-16T03:20:00.000Z",
+    createdAt: "2026-06-16T12:20:00.000Z",
   },
   {
     id: "DG-0002",
@@ -1249,7 +1276,7 @@ const seedReviews = [
     userName: "Nguyễn Văn A",
     rating: 5,
     comment: "Bút viết trơn, mực ra đều, giá rẻ. Mua nhiều dùng dần rất tiện.",
-    createdAt: "2026-06-16T03:25:00.000Z",
+    createdAt: "2026-06-16T12:24:00.000Z",
   },
   {
     id: "DG-0003",
@@ -1258,7 +1285,7 @@ const seedReviews = [
     userName: "Trần Thị B",
     rating: 5,
     comment: "Giấy in đẹp, trắng, không bị kẹt máy.",
-    createdAt: "2026-07-02T08:10:00.000Z",
+    createdAt: "2026-07-02T02:10:00.000Z",
   },
   {
     id: "DG-0004",
@@ -1267,7 +1294,7 @@ const seedReviews = [
     userName: "Trần Thị B",
     rating: 4,
     comment: "Nhỏ gọn, bấm chắc. Lúc đầu hơi cứng tay.",
-    createdAt: "2026-07-02T08:15:00.000Z",
+    createdAt: "2026-07-02T02:14:00.000Z",
   },
   {
     id: "DG-0005",
@@ -1276,28 +1303,37 @@ const seedReviews = [
     userName: "Nguyễn Văn A",
     rating: 4,
     comment: "Balo nhẹ, nhiều ngăn, màu đẹp giống hình.",
-    createdAt: "2026-07-20T12:00:00.000Z",
+    createdAt: "2026-07-19T13:05:00.000Z",
   },
   {
     id: "DG-0006",
+    productId: "hop-but-diem-10-tp-pca016",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Hộp bút nhiều ngăn, bé để vừa cả thước và gôm.",
+    createdAt: "2026-07-19T13:08:00.000Z",
+  },
+  {
+    id: "DG-0007",
     productId: "mau-nuoc-pentel-12-mau",
     userId: "u-lethic",
     userName: "Lê Thị C",
     rating: 5,
     comment: "Màu tươi, dễ pha. Shop đóng gói cẩn thận.",
-    createdAt: "2026-08-08T09:30:00.000Z",
+    createdAt: "2026-08-07T09:30:00.000Z",
   },
   {
-    id: "DG-0007",
+    id: "DG-0008",
     productId: "sap-24-mau-colokit-cr-c09",
     userId: "u-lethic",
     userName: "Lê Thị C",
     rating: 4,
     comment: "Sáp mềm, màu lên rõ, bé tô rất thích.",
-    createdAt: "2026-08-08T09:35:00.000Z",
+    createdAt: "2026-08-07T09:34:00.000Z",
   },
   {
-    id: "DG-0008",
+    id: "DG-0009",
     productId: "so-lo-xo-thien-long-a5-120-trang",
     userId: "u-tranthib",
     userName: "Trần Thị B",
@@ -1306,79 +1342,160 @@ const seedReviews = [
     createdAt: "2026-08-25T14:00:00.000Z",
   },
   {
-    id: "DG-0009",
+    id: "DG-0010",
     productId: "giay-in-double-a-a4-80gsm",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
     rating: 5,
     comment: "Giấy dày, in hai mặt không bị thấu.",
-    createdAt: "2026-09-14T02:40:00.000Z",
-  },
-  {
-    id: "DG-0010",
-    productId: "balo-thien-long-charmie-bp-039",
-    userId: "u-lethic",
-    userName: "Lê Thị C",
-    rating: 5,
-    comment: "Balo xinh, đeo êm vai, đựng được nhiều sách.",
-    createdAt: "2026-10-09T10:00:00.000Z",
+    createdAt: "2026-09-13T03:40:00.000Z",
   },
   {
     id: "DG-0011",
+    productId: "giay-in-double-a-a4-80gsm",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Văn phòng mình dùng loại này lâu rồi, in rất nét.",
+    createdAt: "2026-10-04T01:30:00.000Z",
+  },
+  {
+    id: "DG-0012",
     productId: "hop-but-diem-10-tp-pca016",
     userId: "u-lethic",
     userName: "Lê Thị C",
     rating: 4,
     comment: "Hộp bút dễ thương, khóa kéo chắc chắn.",
-    createdAt: "2026-10-09T10:05:00.000Z",
+    createdAt: "2026-10-09T11:00:00.000Z",
   },
   {
-    id: "DG-0012",
+    id: "DG-0013",
+    productId: "balo-thien-long-charmie-bp-039",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Balo xinh, đeo êm vai, đựng được nhiều sách.",
+    createdAt: "2026-10-09T11:03:00.000Z",
+  },
+  {
+    id: "DG-0014",
+    productId: "tap-thien-long-kindays-96-trang-nb-130",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Giấy ô ly rõ, bìa đẹp. Giao hơi lâu một chút.",
+    createdAt: "2026-10-12T04:10:00.000Z",
+  },
+  {
+    id: "DG-0015",
+    productId: "but-bi-tl-027",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Bút dùng tốt, chỉ là màu đỏ hơi nhạt so với mình nghĩ.",
+    createdAt: "2026-10-12T04:12:00.000Z",
+  },
+  {
+    id: "DG-0016",
+    productId: "but-gel-thien-long-gel-070",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Viết êm, mực đậm, cầm không mỏi tay.",
+    createdAt: "2026-10-12T04:15:00.000Z",
+  },
+  {
+    id: "DG-0017",
     productId: "but-bi-bizner-biz-01",
     userId: "u-tranthib",
     userName: "Trần Thị B",
     rating: 5,
     comment: "Bút cầm đầm tay, nhìn sang, hợp làm quà tặng.",
-    createdAt: "2026-10-15T07:20:00.000Z",
+    createdAt: "2026-10-14T07:20:00.000Z",
   },
   {
-    id: "DG-0013",
+    id: "DG-0018",
     productId: "so-lo-xo-klong-b5-120-trang",
     userId: "u-tranthib",
     userName: "Trần Thị B",
     rating: 4,
     comment: "Giấy caro rõ nét. Bìa hơi mỏng nhưng ổn so với giá.",
-    createdAt: "2026-10-15T07:25:00.000Z",
+    createdAt: "2026-10-14T07:25:00.000Z",
   },
   {
-    id: "DG-0014",
+    id: "DG-0019",
+    productId: "tap-thien-long-kindays-96-trang-nb-130",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Mua cho hai con, giấy dày, viết không bị nhòe.",
+    createdAt: "2026-10-18T13:45:00.000Z",
+  },
+  {
+    id: "DG-0020",
+    productId: "so-lo-xo-klong-b5-120-trang",
+    userId: "u-nguyenvana",
+    userName: "Nguyễn Văn A",
+    rating: 5,
+    comment: "Sổ to, giấy caro đẹp, rất hợp để ghi chép.",
+    createdAt: "2026-10-18T13:48:00.000Z",
+  },
+  {
+    id: "DG-0021",
     productId: "but-gel-thien-long-gel-070",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
     rating: 4,
     comment: "Mực gel ra đều, khô nhanh, không lem tay.",
-    createdAt: "2026-10-23T13:10:00.000Z",
+    createdAt: "2026-10-23T12:10:00.000Z",
   },
   {
-    id: "DG-0015",
+    id: "DG-0022",
     productId: "may-tinh-van-phong-thien-long-flexio-cal-009",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
     rating: 3,
     comment: "Dùng ổn, màn hình rõ nhưng phím hơi nhỏ với tay mình.",
-    createdAt: "2026-10-23T13:15:00.000Z",
+    createdAt: "2026-10-23T12:14:00.000Z",
   },
   {
-    id: "DG-0016",
+    id: "DG-0023",
+    productId: "tap-diem-10-96-trang-tp-nb-072",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Tập ổn, giá tốt. Mong shop có thêm mẫu bìa.",
+    createdAt: "2026-10-26T02:00:00.000Z",
+  },
+  {
+    id: "DG-0024",
+    productId: "but-bi-tl-027",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Bút quen thuộc, viết bền. Giao hàng nhanh.",
+    createdAt: "2026-10-26T02:03:00.000Z",
+  },
+  {
+    id: "DG-0025",
+    productId: "but-xoa-cp-02",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 4,
+    comment: "Xóa sạch, khô nhanh, đầu kim nhỏ dễ dùng.",
+    createdAt: "2026-10-26T02:06:00.000Z",
+  },
+  {
+    id: "DG-0026",
     productId: "but-long-mau-fiber-brush-colokit-classic",
     userId: "u-tranthib",
     userName: "Trần Thị B",
     rating: 5,
     comment: "Đầu cọ mềm, màu tươi, viết thư pháp rất đẹp.",
-    createdAt: "2026-10-29T03:00:00.000Z",
+    createdAt: "2026-10-30T03:00:00.000Z",
   },
   {
-    id: "DG-0017",
+    id: "DG-0027",
     productId: "balo-chong-gu-clever-hippo-fancy",
     userId: "u-lethic",
     userName: "Lê Thị C",
@@ -1387,7 +1504,7 @@ const seedReviews = [
     createdAt: "2026-11-06T11:45:00.000Z",
   },
   {
-    id: "DG-0018",
+    id: "DG-0028",
     productId: "giay-a4-80gsm-ik-copy",
     userId: "u-nguyenvana",
     userName: "Nguyễn Văn A",
@@ -1396,7 +1513,34 @@ const seedReviews = [
     createdAt: "2026-11-13T09:00:00.000Z",
   },
   {
-    id: "DG-0019",
+    id: "DG-0029",
+    productId: "tap-diem-10-96-trang-tp-nb-072",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Lần thứ hai mua, vẫn chất lượng như lần đầu.",
+    createdAt: "2026-11-16T10:20:00.000Z",
+  },
+  {
+    id: "DG-0030",
+    productId: "so-lo-xo-klong-b5-120-trang",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Sổ đẹp, gáy chắc. Màu bìa hơi khác ảnh một chút.",
+    createdAt: "2026-11-16T10:23:00.000Z",
+  },
+  {
+    id: "DG-0031",
+    productId: "giay-in-double-a-a4-80gsm",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 4,
+    comment: "Giấy tốt nhưng giá hơi cao so với loại khác.",
+    createdAt: "2026-11-16T10:26:00.000Z",
+  },
+  {
+    id: "DG-0032",
     productId: "tap-thien-long-kindays-96-trang-nb-130",
     userId: "u-tranthib",
     userName: "Trần Thị B",
@@ -1405,7 +1549,7 @@ const seedReviews = [
     createdAt: "2026-11-19T06:30:00.000Z",
   },
   {
-    id: "DG-0020",
+    id: "DG-0033",
     productId: "so-cong-binder-campus-a5",
     userId: "u-lethic",
     userName: "Lê Thị C",
@@ -1413,16 +1557,54 @@ const seedReviews = [
     comment: "Sổ còng tiện thay giấy, bìa đẹp và cứng cáp.",
     createdAt: "2026-11-24T08:00:00.000Z",
   },
+  {
+    id: "DG-0034",
+    productId: "but-xoa-cp-02",
+    userId: "u-lethic",
+    userName: "Lê Thị C",
+    rating: 5,
+    comment: "Bút xóa tốt, không bị vón, xóa trên giấy mỏng vẫn đẹp.",
+    createdAt: "2026-11-24T08:04:00.000Z",
+  },
+  {
+    id: "DG-0035",
+    productId: "but-gel-thien-long-gel-070",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Mua thêm lần nữa vì viết rất thích, mực xanh đẹp.",
+    createdAt: "2026-11-29T02:30:00.000Z",
+  },
+  {
+    id: "DG-0036",
+    productId: "giay-a4-80gsm-ik-copy",
+    userId: "u-tranthib",
+    userName: "Trần Thị B",
+    rating: 5,
+    comment: "Giấy trắng, in đẹp, đóng gói kỹ.",
+    createdAt: "2026-11-29T02:33:00.000Z",
+  },
 ];
 
 let reviews = loadList(STORAGE_KEYS.reviews, seedReviews);
 
-// Trình duyệt đã lưu đánh giá từ trước vẫn nhận thêm các đánh giá mẫu (theo mã).
-reviews = reviews.concat(
-  seedReviews
-    .filter((seed) => !reviews.some((review) => review.id === seed.id))
-    .map(clone),
-);
+// Tăng số này mỗi khi sửa bộ đánh giá mẫu.
+const REVIEW_SEED_VERSION = "2";
+
+// Trình duyệt còn bộ đánh giá mẫu cũ thì thay bằng bộ mới, giữ nguyên đánh giá khách
+// tự viết. Chỉ làm một lần cho mỗi phiên bản, để đánh giá mẫu Admin đã xóa hoặc đã trả lời
+// không bị nạp lại.
+try {
+  if (localStorage.getItem(STORAGE_KEYS.reviewSeedVersion) !== REVIEW_SEED_VERSION) {
+    reviews = reviews
+      .filter((review) => !review.id.startsWith("DG-"))
+      .concat(clone(seedReviews));
+    saveList(STORAGE_KEYS.reviews, reviews);
+    localStorage.setItem(STORAGE_KEYS.reviewSeedVersion, REVIEW_SEED_VERSION);
+  }
+} catch {
+  // LocalStorage bị chặn: vẫn dùng dữ liệu đang có trong trang.
+}
 
 // Số sản phẩm trong mục "Sản phẩm bán chạy" ở trang chủ (Top 1 – Top 8).
 const BEST_SELLER_COUNT = 8;
@@ -1523,6 +1705,46 @@ function reviewPermission(productId) {
   }
 
   return hasPurchased(user, productId) ? "allowed" : "not-purchased";
+}
+
+// ---------- Admin: trả lời, xóa phản hồi, xóa đánh giá ----------
+
+function replyReview(reviewId, text) {
+  const reply = String(text || "").trim();
+
+  if (!reply) {
+    return { ok: false, message: "Vui lòng nhập nội dung phản hồi." };
+  }
+
+  if (reply.length > REVIEW_MAX_LENGTH) {
+    return { ok: false, message: "Phản hồi tối đa " + REVIEW_MAX_LENGTH + " ký tự." };
+  }
+
+  reviews = reviews.map((review) =>
+    review.id === reviewId
+      ? { ...review, reply: { text: reply, createdAt: new Date().toISOString() } }
+      : review,
+  );
+  commit(STORAGE_KEYS.reviews, reviews);
+
+  return { ok: true };
+}
+
+function removeReply(reviewId) {
+  reviews = reviews.map((review) => {
+    if (review.id !== reviewId) return review;
+
+    const copy = { ...review };
+    delete copy.reply;
+
+    return copy;
+  });
+  commit(STORAGE_KEYS.reviews, reviews);
+}
+
+function deleteReview(reviewId) {
+  reviews = reviews.filter((review) => review.id !== reviewId);
+  commit(STORAGE_KEYS.reviews, reviews);
 }
 
 function addReview(productId, rating, comment) {

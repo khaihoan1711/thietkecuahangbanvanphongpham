@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
+import BrandSelect from "@/components/products/BrandSelect";
 import Icon from "@/components/ui/Icon";
 import { simplify } from "@/lib/slug";
 import type { Product } from "@/types/product";
@@ -143,14 +144,12 @@ export default function CategoryListing({
         </div>
 
         <FilterCard title="Nhãn hàng">
-          {brandOptions.map((brand) => (
-            <CheckRow
-              key={brand}
-              label={brand}
-              checked={brands.includes(brand)}
-              onChange={() => setBrands(toggle(brands, brand))}
-            />
-          ))}
+          <BrandSelect
+            options={brandOptions}
+            selected={brands}
+            onToggle={(brand) => setBrands(toggle(brands, brand))}
+            onClear={() => setBrands([])}
+          />
         </FilterCard>
 
         <FilterCard title="Lọc giá">

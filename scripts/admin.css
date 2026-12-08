@@ -1389,3 +1389,85 @@ body.is-admin {
   margin: -10px 0 0;
   font-size: 14px;
 }
+
+/* ---------- Trang Đánh giá ---------- */
+.review-stats {
+  margin-bottom: 18px;
+}
+.admin-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.admin-review {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.admin-review-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.admin-review-head img {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+.admin-review-product {
+  font-weight: bold;
+  color: var(--dark);
+}
+.admin-review-product:hover {
+  color: var(--primary);
+}
+.admin-review .review-head {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.pill-unreplied {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #fff6d9;
+  font-size: 12px;
+  font-weight: bold;
+}
+.admin-review-text {
+  margin: 12px 0 0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.admin-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.admin-reply-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.admin-reply-form label {
+  font-size: 14px;
+  font-weight: bold;
+}
+.admin-reply-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.admin-reply-form textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}

@@ -74,6 +74,7 @@ export default function ProductListing({
         price={price}
         onCategoryChange={setCategory}
         onToggleBrand={(brand) => setBrands(toggle(brands, brand))}
+        onClearBrands={() => setBrands([])}
         onPriceChange={setPrice}
         onReset={resetFilters}
       />

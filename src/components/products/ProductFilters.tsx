@@ -1,3 +1,4 @@
+import BrandSelect from "@/components/products/BrandSelect";
 import { useCatalog } from "@/context/CatalogContext";
 import type { ProductCategory } from "@/types/product";
 
@@ -15,6 +16,7 @@ export default function ProductFilters({
   price,
   onCategoryChange,
   onToggleBrand,
+  onClearBrands,
   onPriceChange,
   onReset,
 }: {
@@ -24,6 +26,7 @@ export default function ProductFilters({
   price: string;
   onCategoryChange: (category: ProductCategory | "all") => void;
   onToggleBrand: (brand: string) => void;
+  onClearBrands: () => void;
   onPriceChange: (price: string) => void;
   onReset: () => void;
 }) {
@@ -65,21 +68,13 @@ export default function ProductFilters({
 
       <div className="mt-5 border-t border-line pt-5">
         <h2 className="font-bold text-navy">Thương hiệu</h2>
-        <div className="mt-3 space-y-1">
-          {brandOptions.map((brand) => (
-            <label
-              key={brand}
-              className="flex min-h-10 cursor-pointer items-center gap-3 text-sm"
-            >
-              <input
-                type="checkbox"
-                checked={brands.includes(brand)}
-                onChange={() => onToggleBrand(brand)}
-                className="h-4 w-4 accent-primary"
-              />{" "}
-              {brand}
-            </label>
-          ))}
+        <div className="mt-3">
+          <BrandSelect
+            options={brandOptions}
+            selected={brands}
+            onToggle={onToggleBrand}
+            onClear={onClearBrands}
+          />
         </div>
       </div>
 

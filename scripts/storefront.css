@@ -677,3 +677,100 @@ fieldset:has(input[value="bank"]:checked) .bank-qr-slot {
   background: #f8b931;
   color: #1f2933;
 }
+.card-rating strong {
+  color: #1f2933;
+}
+/* Phản hồi của cửa hàng dưới một đánh giá */
+.review-reply {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  background: #eef6ff;
+}
+.detail-panel .review-reply-head,
+.review-reply-head {
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--primary);
+  line-height: 1.5;
+}
+.detail-panel .review-reply-text,
+.review-reply-text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: inherit;
+  white-space: pre-line;
+}
+
+/* Ô chọn thương hiệu dạng thả xuống (trang danh mục) */
+.category-filter .brand-select {
+  position: relative;
+}
+.category-filter .brand-select > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.category-filter .brand-select[open] > summary {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #e6f2ff;
+}
+.category-filter .brand-select > summary.has-value {
+  color: var(--primary);
+  font-weight: bold;
+}
+.category-filter .brand-select > summary::after {
+  flex-shrink: 0;
+}
+.category-filter .brand-select-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 8px 24px #14365b26;
+}
+.category-filter .brand-select-list label {
+  min-height: 36px;
+  font-size: 14px;
+}
+.category-filter .brand-select-list input {
+  width: 16px;
+  height: 16px;
+}
+.brand-select-clear {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 0 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--primary);
+  cursor: pointer;
+}
+.brand-select-clear[hidden] {
+  display: none;
+}

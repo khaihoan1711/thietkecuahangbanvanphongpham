@@ -18,6 +18,8 @@ export const STORAGE_KEYS = {
   vouchers: "khaihoanshop-vouchers",
   // Đánh giá sản phẩm của khách
   reviews: "khaihoanshop-reviews",
+  // Phiên bản bộ đánh giá mẫu đã nạp (xem ReviewContext)
+  reviewSeedVersion: "khaihoanshop-review-seed-version",
 } as const;
 
 // Đọc một giá trị JSON. Trả về `fallback` nếu chưa có hoặc dữ liệu bị hỏng.

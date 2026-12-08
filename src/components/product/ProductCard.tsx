@@ -96,6 +96,11 @@ export default function ProductCard({ product }: { product: Product }) {
               : "Chưa có đánh giá"
           }
         >
+          {rating.count > 0 && (
+            <span className="font-semibold text-ink">
+              {rating.average.toLocaleString("vi-VN")}
+            </span>
+          )}
           <StarRating value={rating.average} />
           <span>({rating.count})</span>
         </div>

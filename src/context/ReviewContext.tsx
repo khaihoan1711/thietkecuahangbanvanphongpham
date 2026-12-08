@@ -14,7 +14,7 @@ import {
   type RatingSummary,
   type ReviewPermission,
 } from "@/lib/reviews";
-import { STORAGE_KEYS } from "@/lib/storage";
+import { readText, STORAGE_KEYS, writeText } from "@/lib/storage";
 import type { ActionResult, Review } from "@/types/store";
 
 type ReviewContextValue = {
@@ -32,18 +32,29 @@ type ReviewContextValue = {
   // Người đang đăng nhập có được đánh giá sản phẩm này không.
   getPermission: (productId: string) => ReviewPermission;
   addReview: (productId: string, rating: number, comment: string) => ActionResult;
+  // Admin: trả lời (hoặc sửa phản hồi), xóa phản hồi, xóa đánh giá.
+  replyReview: (reviewId: string, text: string) => ActionResult;
+  removeReply: (reviewId: string) => void;
+  deleteReview: (reviewId: string) => void;
   resetReviews: () => void;
 };
 
 const ReviewContext = createContext<ReviewContextValue | null>(null);
 
-// Trình duyệt đã lưu đánh giá từ trước vẫn nhận thêm các đánh giá mẫu (theo mã).
-function addMissingSeedReviews(saved: Review[]) {
-  const missing = seedReviews.filter(
-    (seed) => !saved.some((review) => review.id === seed.id),
-  );
+// Tăng số này mỗi khi sửa bộ đánh giá mẫu (src/data/seed-reviews.ts).
+const REVIEW_SEED_VERSION = "2";
 
-  return missing.length ? [...saved, ...missing] : saved;
+// Trình duyệt còn bộ đánh giá mẫu cũ (mã bắt đầu bằng "DG-") thì thay bằng bộ mới,
+// giữ nguyên đánh giá khách tự viết. Chỉ làm một lần cho mỗi phiên bản, để đánh giá
+// mẫu Admin đã xóa hoặc đã trả lời không bị nạp lại.
+function refreshSeedReviews(saved: Review[]) {
+  if (readText(STORAGE_KEYS.reviewSeedVersion) === REVIEW_SEED_VERSION) {
+    return saved;
+  }
+
+  writeText(STORAGE_KEYS.reviewSeedVersion, REVIEW_SEED_VERSION, "local");
+
+  return [...saved.filter((review) => !review.id.startsWith("DG-")), ...seedReviews];
 }
 
 // Đánh giá sản phẩm, lưu trong LocalStorage. Chỉ khách đã nhận hàng mới đánh giá được.
@@ -54,7 +65,7 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
     STORAGE_KEYS.reviews,
     seedReviews,
     Array.isArray,
-    addMissingSeedReviews,
+    refreshSeedReviews,
   );
 
   // Tính một lần cho cả trang, mỗi thẻ sản phẩm chỉ việc tra.
@@ -118,6 +129,46 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }
 
+  function replyReview(reviewId: string, text: string): ActionResult {
+    const reply = text.trim();
+
+    if (!reply) {
+      return { ok: false, message: "Vui lòng nhập nội dung phản hồi." };
+    }
+
+    if (reply.length > REVIEW_MAX_LENGTH) {
+      return { ok: false, message: `Phản hồi tối đa ${REVIEW_MAX_LENGTH} ký tự.` };
+    }
+
+    setReviews((current) =>
+      current.map((review) =>
+        review.id === reviewId
+          ? { ...review, reply: { text: reply, createdAt: new Date().toISOString() } }
+          : review,
+      ),
+    );
+
+    return { ok: true };
+  }
+
+  function removeReply(reviewId: string) {
+    setReviews((current) =>
+      current.map((review) => {
+        if (review.id !== reviewId) {
+          return review;
+        }
+
+        const { reply: _removed, ...rest } = review;
+
+        return rest;
+      }),
+    );
+  }
+
+  function deleteReview(reviewId: string) {
+    setReviews((current) => current.filter((review) => review.id !== reviewId));
+  }
+
   return (
     <ReviewContext.Provider
       value={{
@@ -130,6 +181,9 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
         getRank: (productId) => bestSellerIds.indexOf(productId) + 1,
         getPermission,
         addReview,
+        replyReview,
+        removeReply,
+        deleteReview,
         resetReviews: () => setReviews(seedReviews),
       }}
     >

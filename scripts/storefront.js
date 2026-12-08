@@ -90,6 +90,9 @@ const card = (p) => /* HTML */ `
           : ""}
       </div>
       <div class="card-rating">
+        ${ratingOf(p.id).count
+          ? "<strong>" + ratingOf(p.id).average.toLocaleString("vi-VN") + "</strong>"
+          : ""}
         ${starsHtml(ratingOf(p.id).average)}
         <span>(${ratingOf(p.id).count})</span>
       </div>
@@ -1089,12 +1092,13 @@ function reviewsHtml(product) {
                   <div class="review-head">
                     <strong>${esc(review.userName)}</strong>
                     ${starsHtml(review.rating)}
-                    <span class="muted">${formatDate(review.createdAt)}</span>
+                    <span class="muted">${formatDateTime(review.createdAt)}</span>
                   </div>
                   <p class="review-bought">✓ Đã mua hàng</p>
                   ${review.comment
                     ? '<p class="review-text">' + esc(review.comment) + "</p>"
                     : ""}
+                  ${review.reply ? replyHtml(review.reply) : ""}
                 </li>
               `,
             )
@@ -1102,6 +1106,18 @@ function reviewsHtml(product) {
           "</ul>"
         : ""}
     </section>
+  `;
+}
+
+// Phản hồi của cửa hàng dưới một đánh giá (dùng ở trang sản phẩm và trang quản trị).
+function replyHtml(reply) {
+  return /* HTML */ `
+    <div class="review-reply">
+      <p class="review-reply-head">
+        Phản hồi của KhaiHoanShop · ${formatDateTime(reply.createdAt)}
+      </p>
+      <p class="review-reply-text">${esc(reply.text)}</p>
+    </div>
   `;
 }
 
@@ -1206,6 +1222,18 @@ function categoryProducts() {
 function refreshCategory() {
   const list = categoryProducts(),
     s = categoryState;
+  // Dòng tóm tắt của ô chọn thương hiệu
+  const brandSummary = document.getElementById("brand-select-summary");
+  if (brandSummary) {
+    brandSummary.textContent = !s.brands.length
+      ? "Tất cả thương hiệu"
+      : s.brands.length <= 2
+        ? s.brands.join(", ")
+        : "Đã chọn " + s.brands.length + " thương hiệu";
+    brandSummary.classList.toggle("has-value", s.brands.length > 0);
+    brandSummary.parentElement.querySelector(".brand-select-clear").hidden =
+      !s.brands.length;
+  }
   document.getElementById("category-grid").innerHTML = list.length
     ? list.map(card).join("")
     : '<p class="empty">Không có sản phẩm phù hợp. Hãy bỏ bớt bộ lọc.</p>';
@@ -1266,7 +1294,20 @@ function renderCategory(category, search) {
             >
               <summary>Nhãn hàng</summary>
               <div>
-                ${brands.map((b) => checkbox("data-category-brand", b, b)).join("")}
+                <details class="brand-select">
+                  <summary id="brand-select-summary">Tất cả thương hiệu</summary>
+                  <div class="brand-select-list">
+                    ${brands.map((b) => checkbox("data-category-brand", b, b)).join("")}
+                    <button
+                      type="button"
+                      class="brand-select-clear"
+                      data-category-clear="brands"
+                      hidden
+                    >
+                      Bỏ chọn tất cả
+                    </button>
+                  </div>
+                </details>
               </div>
             </details>
             <details
@@ -1327,6 +1368,14 @@ categoryRoot.addEventListener("change", (event) => {
 categoryRoot.addEventListener("click", (event) => {
   const clear = event.target.closest("[data-category-clear]");
   if (!clear) return;
+  if (clear.dataset.categoryClear === "brands") {
+    categoryState.brands = [];
+    categoryRoot
+      .querySelectorAll("[data-category-brand]")
+      .forEach((box) => (box.checked = false));
+    refreshCategory();
+    return;
+  }
   categoryState.search = "";
   if (clear.dataset.categoryClear === "all") {
     categoryState.brands = [];
@@ -1336,6 +1385,19 @@ categoryRoot.addEventListener("click", (event) => {
       .forEach((box) => (box.checked = false));
   }
   refreshCategory();
+});
+// Bấm ra ngoài hoặc nhấn Esc thì đóng ô chọn thương hiệu.
+document.addEventListener("click", (event) => {
+  document.querySelectorAll("details.brand-select[open]").forEach((select) => {
+    if (!select.contains(event.target)) select.open = false;
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    document
+      .querySelectorAll("details.brand-select[open]")
+      .forEach((select) => (select.open = false));
+  }
 });
 function route() {
   const hash = location.hash;

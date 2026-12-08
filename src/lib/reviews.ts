@@ -1,7 +1,7 @@
 import { getProductSales } from "@/lib/stats";
 import type { Order, Review, User } from "@/types/store";
 
-// Nhận xét dài tối đa bao nhiêu ký tự.
+// Nhận xét (và phản hồi của cửa hàng) dài tối đa bao nhiêu ký tự.
 export const REVIEW_MAX_LENGTH = 500;
 
 export interface RatingSummary {

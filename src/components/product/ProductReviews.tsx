@@ -5,7 +5,7 @@ import Link from "next/link";
 import StarRating from "@/components/product/StarRating";
 import { useReviews } from "@/context/ReviewContext";
 import { useToast } from "@/context/ToastContext";
-import { formatDate } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { REVIEW_MAX_LENGTH } from "@/lib/reviews";
 import type { Product } from "@/types/product";
 
@@ -192,7 +192,7 @@ export default function ProductReviews({ product }: { product: Product }) {
                     <span className="font-semibold text-navy">{review.userName}</span>
                     <StarRating value={review.rating} />
                     <span className="text-xs text-ink-muted">
-                      {formatDate(review.createdAt)}
+                      {formatDateTime(review.createdAt)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-primary">✓ Đã mua hàng</p>
@@ -200,6 +200,17 @@ export default function ProductReviews({ product }: { product: Product }) {
                     <p className="mt-2 whitespace-pre-line leading-7 text-ink">
                       {review.comment}
                     </p>
+                  )}
+                  {review.reply && (
+                    <div className="mt-3 rounded-lg border-l-4 border-primary bg-primary-soft/50 px-4 py-3">
+                      <p className="text-xs font-bold text-primary">
+                        Phản hồi của KhaiHoanShop ·{" "}
+                        {formatDateTime(review.reply.createdAt)}
+                      </p>
+                      <p className="mt-1 whitespace-pre-line text-sm leading-6 text-ink">
+                        {review.reply.text}
+                      </p>
+                    </div>
                   )}
                 </li>
               ))}

@@ -152,4 +152,28 @@ export const seedOrders: Order[] = [
     ["so-cong-binder-campus-a5", 2],
     ["but-xoa-cp-02", 3],
   ]),
+  // Thêm sau: khách mua lại các sản phẩm bán chạy (để có nhiều đánh giá hơn).
+  makeOrder("DH-2010", "u-lethic", "2026-10-08T02:15:00.000Z", "delivered", [
+    ["tap-thien-long-kindays-96-trang-nb-130", 5],
+    ["but-bi-tl-027", 10],
+    ["but-gel-thien-long-gel-070", 3],
+  ]),
+  makeOrder("DH-2011", "u-nguyenvana", "2026-10-14T06:40:00.000Z", "delivered", [
+    ["tap-thien-long-kindays-96-trang-nb-130", 10],
+    ["so-lo-xo-klong-b5-120-trang", 2],
+  ]),
+  makeOrder("DH-2012", "u-tranthib", "2026-10-22T03:30:00.000Z", "delivered", [
+    ["tap-diem-10-96-trang-tp-nb-072", 10],
+    ["but-bi-tl-027", 5],
+    ["but-xoa-cp-02", 2],
+  ]),
+  makeOrder("DH-2013", "u-lethic", "2026-11-12T08:05:00.000Z", "delivered", [
+    ["tap-diem-10-96-trang-tp-nb-072", 5],
+    ["so-lo-xo-klong-b5-120-trang", 1],
+    ["giay-in-double-a-a4-80gsm", 1],
+  ]),
+  makeOrder("DH-2014", "u-tranthib", "2026-11-25T01:50:00.000Z", "delivered", [
+    ["but-gel-thien-long-gel-070", 4],
+    ["giay-a4-80gsm-ik-copy", 2],
+  ]),
 ];

@@ -124,6 +124,8 @@ export interface Review {
   rating: number;
   comment: string;
   createdAt: string;
+  // Phản hồi của cửa hàng (Admin trả lời ở trang Quản trị → Đánh giá)
+  reply?: { text: string; createdAt: string };
 }
 
 // Dữ liệu cần có để tạo một đơn hàng mới (mã, trạng thái và ngày do hệ thống tự tạo).

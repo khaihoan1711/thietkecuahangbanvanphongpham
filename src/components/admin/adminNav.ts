@@ -6,6 +6,7 @@ export const adminNavItems = [
   { href: "/quan-tri/don-hang", label: "Đơn hàng", icon: "▣" },
   { href: "/quan-tri/nguoi-dung", label: "Người dùng", icon: "☺" },
   { href: "/quan-tri/ma-giam-gia", label: "Mã giảm giá", icon: "%" },
+  { href: "/quan-tri/danh-gia", label: "Đánh giá", icon: "✉" },
   { href: "/quan-tri/thong-ke", label: "Thống kê", icon: "★" },
 ] as const;
 
