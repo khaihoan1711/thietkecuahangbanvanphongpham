@@ -1,4 +1,3 @@
-import { useOrders } from "@/context/OrderContext";
 import { getPeriodPresets, getPeriodText, type Period } from "@/lib/stats";
 
 const inputStyle =
@@ -14,7 +13,6 @@ export default function PeriodPicker({
   error: string;
   onChange: (next: Period) => void;
 }) {
-  const { orders } = useOrders();
   const border = error ? "border-danger" : "border-line";
 
   return (
@@ -45,7 +43,7 @@ export default function PeriodPicker({
         </label>
 
         <div className="flex flex-wrap gap-2">
-          {getPeriodPresets(orders).map(({ label, from, to }) => {
+          {getPeriodPresets().map(({ label, from, to }) => {
             const active = value.from === from && value.to === to;
 
             return (

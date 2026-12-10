@@ -173,19 +173,12 @@ export function getPeriodText({ from, to }: Period) {
   return `${from ? `từ ${text(from)}` : "từ đơn đầu tiên"} đến ${to ? text(to) : "nay"}`;
 }
 
-// Các giai đoạn chọn nhanh.
-export function getPeriodPresets(
-  orders: Order[],
-  now = new Date(),
-): (Period & { label: string })[] {
+// Các giai đoạn chọn nhanh. "Toàn bộ" tính từ ngày bắt đầu tính doanh thu (REVENUE_START),
+// nên luôn khớp với trang Tổng quan.
+export function getPeriodPresets(now = new Date()): (Period & { label: string })[] {
   const today = dayKey(now);
   const year = now.getFullYear();
   const month = now.getMonth();
-  const first = orders.reduce((min, order) => {
-    const key = dayKey(new Date(order.createdAt));
-
-    return key < min ? key : min;
-  }, dayKey(REVENUE_START));
 
   return [
     { label: "Hôm nay", from: today, to: today },
@@ -196,8 +189,7 @@ export function getPeriodPresets(
       from: dayKey(new Date(year, month - 1, 1)),
       to: dayKey(new Date(year, month, 0)),
     },
-    { label: "Từ 28/09/2026", from: dayKey(REVENUE_START), to: today },
-    { label: "Toàn bộ", from: first, to: today },
+    { label: "Toàn bộ", from: dayKey(REVENUE_START), to: today },
   ];
 }
 

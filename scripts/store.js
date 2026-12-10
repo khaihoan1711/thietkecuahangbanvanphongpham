@@ -1135,16 +1135,12 @@ function getPeriodText({ from, to }) {
   );
 }
 
-// Các giai đoạn chọn nhanh.
+// Các giai đoạn chọn nhanh. "Toàn bộ" tính từ ngày bắt đầu tính doanh thu (REVENUE_START),
+// nên luôn khớp với trang Tổng quan.
 function getPeriodPresets(now = new Date()) {
   const today = dayKey(now);
   const year = now.getFullYear();
   const month = now.getMonth();
-  const first = orders.reduce((min, order) => {
-    const key = dayKey(new Date(order.createdAt));
-
-    return key < min ? key : min;
-  }, dayKey(REVENUE_START));
 
   return [
     { label: "Hôm nay", from: today, to: today },
@@ -1155,8 +1151,7 @@ function getPeriodPresets(now = new Date()) {
       from: dayKey(new Date(year, month - 1, 1)),
       to: dayKey(new Date(year, month, 0)),
     },
-    { label: "Từ 28/09/2026", from: dayKey(REVENUE_START), to: today },
-    { label: "Toàn bộ", from: first, to: today },
+    { label: "Toàn bộ", from: dayKey(REVENUE_START), to: today },
   ];
 }
 
