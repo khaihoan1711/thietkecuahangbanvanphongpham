@@ -1014,19 +1014,30 @@ function getUserOrders(user) {
 // Ngày bắt đầu tính doanh thu (giờ Việt Nam). `null` nghĩa là toàn bộ thời gian.
 const REVENUE_START = new Date("2026-09-28T00:00:00+07:00");
 
-function inPeriod(order, start) {
-  return !start || new Date(order.createdAt) >= start;
+// Đơn có ngày đặt nằm trong [start, end). `null` nghĩa là không giới hạn đầu đó.
+function inPeriod(order, start, end) {
+  const date = new Date(order.createdAt);
+
+  return (!start || date >= start) && (!end || date < end);
 }
 
+// Đơn chưa giao xong (chờ xác nhận, đã xác nhận, đang giao): tiền còn chờ thu.
 function isPendingOrder(order) {
   return order.status !== "delivered" && order.status !== "cancelled";
 }
 
 // Các đơn đã giao trong giai đoạn.
-function getRevenueOrders(start = REVENUE_START) {
+function getRevenueOrders(start = REVENUE_START, end = null) {
   return orders.filter(
-    (order) => order.status === "delivered" && inPeriod(order, start),
+    (order) => order.status === "delivered" && inPeriod(order, start, end),
   );
+}
+
+// Các đơn đang chờ thu tiền trong giai đoạn, đơn chờ lâu nhất đứng đầu.
+function getPendingOrders(start = REVENUE_START, end = null) {
+  return orders
+    .filter((order) => isPendingOrder(order) && inPeriod(order, start, end))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 function getTotalRevenue(start = REVENUE_START) {
@@ -1034,11 +1045,9 @@ function getTotalRevenue(start = REVENUE_START) {
 }
 
 // Doanh thu = tiền hàng + phí giao − giảm giá (đơn đã giao); kèm tiền đang chờ thu.
-function getSalesSummary(start = REVENUE_START) {
-  const delivered = getRevenueOrders(start);
-  const pending = orders.filter(
-    (order) => isPendingOrder(order) && inPeriod(order, start),
-  );
+function getSalesSummary(start = REVENUE_START, end = null) {
+  const delivered = getRevenueOrders(start, end);
+  const pending = getPendingOrders(start, end);
   const sum = (list, pick) => list.reduce((total, order) => total + pick(order), 0);
 
   return {
@@ -1084,16 +1093,144 @@ function getMonthlyRevenue() {
   return result;
 }
 
+// ---------- Giai đoạn tự chọn (trang Thống kê) ----------
+
+// Giai đoạn là { from, to }, mỗi ngày dạng "2026-09-28" (đúng định dạng của ô
+// <input type="date">). Để trống = không giới hạn.
+
+// Ngày (theo giờ máy) dạng "2026-09-28".
+function dayKey(date) {
+  return `${monthKey(date)}-${pad(date.getDate())}`;
+}
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function addDays(date, days) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+// Câu báo lỗi nếu giai đoạn chọn sai, hoặc "" nếu hợp lệ.
+function getPeriodError({ from, to }) {
+  return from && to && from > to
+    ? "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc."
+    : "";
+}
+
+// Đổi giai đoạn thành hai mốc thời gian [start, end): tính trọn cả ngày kết thúc.
+function getPeriodBounds({ from, to }) {
+  return {
+    start: from ? new Date(`${from}T00:00:00`) : null,
+    end: to ? addDays(new Date(`${to}T00:00:00`), 1) : null,
+  };
+}
+
+// "từ 28/09/2026 đến 10/12/2026" (ô chọn ngày của trình duyệt có thể hiện kiểu tháng/ngày).
+function getPeriodText({ from, to }) {
+  const text = (key) => key.split("-").reverse().join("/");
+
+  return (
+    (from ? "từ " + text(from) : "từ đơn đầu tiên") + " đến " + (to ? text(to) : "nay")
+  );
+}
+
+// Các giai đoạn chọn nhanh.
+function getPeriodPresets(now = new Date()) {
+  const today = dayKey(now);
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const first = orders.reduce((min, order) => {
+    const key = dayKey(new Date(order.createdAt));
+
+    return key < min ? key : min;
+  }, dayKey(REVENUE_START));
+
+  return [
+    { label: "Hôm nay", from: today, to: today },
+    { label: "7 ngày qua", from: dayKey(addDays(now, -6)), to: today },
+    { label: "Tháng này", from: dayKey(new Date(year, month, 1)), to: today },
+    {
+      label: "Tháng trước",
+      from: dayKey(new Date(year, month - 1, 1)),
+      to: dayKey(new Date(year, month, 0)),
+    },
+    { label: "Từ 28/09/2026", from: dayKey(REVENUE_START), to: today },
+    { label: "Toàn bộ", from: first, to: today },
+  ];
+}
+
+// ---------- Doanh thu theo tháng / theo ngày, tách "đã thu" và "đang chờ thu" ----------
+
+function makeBucket(date, unit) {
+  const [year, month, day] = dayKey(date).split("-");
+
+  return {
+    key: unit === "month" ? monthKey(date) : dayKey(date),
+    label: unit === "month" ? `T${Number(month)}/${year.slice(-2)}` : `${day}/${month}`,
+    title: unit === "month" ? `Tháng ${month}/${year}` : `${day}/${month}/${year}`,
+    paidCount: 0,
+    paid: 0,
+    pendingCount: 0,
+    pending: 0,
+  };
+}
+
+// Mỗi tháng (hoặc mỗi ngày) trong giai đoạn là một mục, cũ nhất đứng đầu, tính theo ngày đặt.
+// Chỉ lấy từ ngày có đơn đầu tiên của cửa hàng đến hôm nay để không có cột trống vô nghĩa.
+function getRevenueSeries(unit, start, end, now = new Date()) {
+  if (orders.length === 0) {
+    return [];
+  }
+
+  const times = orders.map((order) => new Date(order.createdAt).getTime());
+  const firstDay = startOfDay(new Date(Math.min(...times)));
+  const lastDay = startOfDay(new Date(Math.max(now.getTime(), ...times)));
+  const from = start && start > firstDay ? start : firstDay;
+  const until = end && addDays(end, -1) < lastDay ? addDays(end, -1) : lastDay;
+  const buckets = new Map();
+  let date = unit === "month" ? new Date(from.getFullYear(), from.getMonth(), 1) : from;
+
+  while (from <= until && date <= until) {
+    const bucket = makeBucket(date, unit);
+
+    buckets.set(bucket.key, bucket);
+    date =
+      unit === "month"
+        ? new Date(date.getFullYear(), date.getMonth() + 1, 1)
+        : addDays(date, 1);
+  }
+
+  for (const order of orders) {
+    const created = new Date(order.createdAt);
+    const bucket = buckets.get(unit === "month" ? monthKey(created) : dayKey(created));
+
+    if (!bucket || order.status === "cancelled" || !inPeriod(order, start, end)) {
+      continue;
+    }
+
+    if (isPendingOrder(order)) {
+      bucket.pendingCount += 1;
+      bucket.pending += order.total;
+    } else {
+      bucket.paidCount += 1;
+      bucket.paid += order.total;
+    }
+  }
+
+  return [...buckets.values()];
+}
+
 // ---------- Thống kê theo sản phẩm ----------
 
 // Doanh số từng sản phẩm, bán nhiều nhất (theo đơn đã giao) đứng đầu.
 // sold: số sản phẩm trong đơn đã giao (hộp 10 cây được tính là 10);
 // pending: số sản phẩm trong đơn chưa giao xong; revenue: tiền hàng trong đơn đã giao.
-function getProductSales(start = REVENUE_START) {
+function getProductSales(start = REVENUE_START, end = null) {
   const byProduct = new Map();
 
   for (const order of orders) {
-    if (order.status === "cancelled" || !inPeriod(order, start)) {
+    if (order.status === "cancelled" || !inPeriod(order, start, end)) {
       continue;
     }
 

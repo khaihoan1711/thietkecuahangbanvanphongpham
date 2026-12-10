@@ -8,6 +8,8 @@ type AdminTableProps = {
   // Số hàng dữ liệu. Bằng 0 thì hiện `emptyMessage`.
   rowCount: number;
   emptyMessage?: string;
+  // Giới hạn chiều cao và cuộn bên trong bảng (dùng khi bảng dài)
+  scroll?: boolean;
 };
 
 // Bảng dữ liệu dùng chung cho các trang quản trị. Cuộn ngang được trên điện thoại.
@@ -16,12 +18,13 @@ export default function AdminTable({
   children,
   rowCount,
   emptyMessage = "Chưa có dữ liệu.",
+  scroll = false,
 }: AdminTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-white">
-      <div className="overflow-x-auto">
+      <div className={scroll ? "max-h-[420px] overflow-auto" : "overflow-x-auto"}>
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-surface text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="sticky top-0 bg-surface text-xs uppercase tracking-wide text-ink-muted">
             <tr>
               {columns.map((column) => (
                 <th

@@ -4,30 +4,55 @@ import { useState } from "react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminTable from "@/components/admin/AdminTable";
 import StatCard from "@/components/admin/dashboard/StatCard";
+import PendingOrders from "@/components/admin/stats/PendingOrders";
+import PeriodPicker from "@/components/admin/stats/PeriodPicker";
+import RevenueBreakdown from "@/components/admin/stats/RevenueBreakdown";
 import { useCatalog } from "@/context/CatalogContext";
 import { useOrders } from "@/context/OrderContext";
 import { formatVND } from "@/lib/format";
-import { getProductSales, getSalesSummary, REVENUE_START } from "@/lib/stats";
+import {
+  dayKey,
+  getPendingOrders,
+  getPeriodBounds,
+  getPeriodError,
+  getProductSales,
+  getSalesSummary,
+  REVENUE_START,
+  type Period,
+} from "@/lib/stats";
 
 // Từ mức tồn kho này trở xuống được coi là sắp hết hàng
 const LOW_STOCK_LIMIT = 20;
 
 type SortBy = "sold" | "revenue";
-type Period = "since-start" | "all";
 
 const number = (value: number) => value.toLocaleString("vi-VN");
 
 // Trang "Thống kê bán hàng". Cách tính giống trang Tổng quan và biểu đồ doanh thu:
 // doanh thu chỉ gồm đơn đã giao; đơn chưa giao xong được tách riêng là "đang chờ thu".
+// Mọi số liệu trên trang theo giai đoạn "Từ ngày – Đến ngày" do Admin chọn (theo ngày đặt).
 export default function SalesStatsView() {
   const { products, getCategoryLabel } = useCatalog();
   const { orders } = useOrders();
   const [sortBy, setSortBy] = useState<SortBy>("sold");
-  const [period, setPeriod] = useState<Period>("since-start");
+  const [draft, setDraft] = useState<Period>(() => ({
+    from: dayKey(REVENUE_START),
+    to: dayKey(new Date()),
+  }));
+  // Giai đoạn hợp lệ gần nhất: nếu Admin chọn sai ngày thì số liệu giữ nguyên.
+  const [period, setPeriod] = useState(draft);
 
-  const start = period === "all" ? null : REVENUE_START;
-  const summary = getSalesSummary(orders, start);
-  const sales = getProductSales(orders, start);
+  function changePeriod(next: Period) {
+    setDraft(next);
+
+    if (!getPeriodError(next)) {
+      setPeriod(next);
+    }
+  }
+
+  const { start, end } = getPeriodBounds(period);
+  const summary = getSalesSummary(orders, start, end);
+  const sales = getProductSales(orders, start, end);
   const rows = [...sales].sort((a, b) =>
     sortBy === "revenue"
       ? b.revenue - a.revenue || b.sold - a.sold
@@ -66,19 +91,12 @@ export default function SalesStatsView() {
       <AdminPageHeader
         title="Thống kê bán hàng"
         description="Doanh thu chỉ tính đơn đã giao, giống trang Tổng quan và biểu đồ doanh thu. Đơn chưa giao xong được tính riêng; đơn đã hủy không tính."
-        action={
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            Giai đoạn
-            <select
-              value={period}
-              onChange={(event) => setPeriod(event.target.value as Period)}
-              className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink"
-            >
-              <option value="since-start">Từ 28/09/2026 đến nay</option>
-              <option value="all">Toàn bộ thời gian</option>
-            </select>
-          </label>
-        }
+      />
+
+      <PeriodPicker
+        value={draft}
+        error={getPeriodError(draft)}
+        onChange={changePeriod}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -92,7 +110,7 @@ export default function SalesStatsView() {
           label="Đang chờ thu"
           value={formatVND(summary.pendingRevenue)}
           icon="⏳"
-          note={`${summary.pendingCount} đơn chờ xác nhận / đang giao`}
+          note={`${summary.pendingCount} đơn chưa giao xong`}
         />
         <StatCard
           label="Sản phẩm đã bán"
@@ -125,6 +143,14 @@ export default function SalesStatsView() {
         <span className="text-ink-muted">=</span>
         <strong className="text-primary">{formatVND(summary.revenue)}</strong>
       </div>
+
+      <RevenueBreakdown
+        orders={orders}
+        start={start}
+        end={end}
+      />
+
+      <PendingOrders orders={getPendingOrders(orders, start, end)} />
 
       <section className="mt-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -204,7 +230,7 @@ export default function SalesStatsView() {
         </AdminTable>
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <section className="rounded-xl border border-line bg-white p-5">
           <h3 className="text-lg font-bold text-navy">Tiền hàng theo danh mục</h3>
           <p className="text-sm text-ink-muted">Các đơn đã giao trong giai đoạn</p>

@@ -1088,6 +1088,10 @@ body.is-admin {
   font-size: 26px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat-card > div {
+  padding-right: 52px;
 }
 .stat-card span {
   position: absolute;
@@ -1388,6 +1392,288 @@ body.is-admin {
 .admin-two-col.even .panel > p.muted {
   margin: -10px 0 0;
   font-size: 14px;
+}
+
+/* ---------- Thống kê: chọn giai đoạn, doanh thu theo tháng / ngày, đơn chờ thu ---------- */
+.period-picker {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.period-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+.period-row label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: bold;
+}
+.period-row input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+.period-row input.invalid {
+  border-color: #dc2626;
+}
+.period-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.period-presets button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+.period-presets button:hover {
+  background: var(--cream);
+}
+.period-presets button.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+.period-error {
+  margin: 8px 0 0;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: bold;
+}
+.period-text {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.period-text b {
+  color: var(--dark);
+}
+.period-text:empty,
+.period-error:empty {
+  display: none;
+}
+.revenue-breakdown h3,
+.pending-orders h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.segmented-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.segmented {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--cream);
+}
+.segmented button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: bold;
+}
+.segmented button.active {
+  background: var(--primary);
+  color: white;
+}
+.bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.key {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+  border-radius: 3px;
+}
+/* Đã thu: xanh. Đang chờ thu: cam đậm (phân biệt được cả với người mù màu). */
+.key.paid,
+.bar.paid {
+  background: var(--primary);
+}
+.key.pending,
+.bar.pending {
+  background: #d98a00;
+}
+.bar-chart {
+  display: flex;
+}
+.bar-axis {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  height: 220px;
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bar-axis span {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.bar-scroll {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 0;
+  overflow-x: auto;
+}
+.bar-plot {
+  position: relative;
+  display: flex;
+  height: 220px;
+  padding: 0 20px;
+}
+.bar-plot > i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+.bar-column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.bar-column:hover,
+.bar-column:focus {
+  background: #176bc00d;
+  outline: none;
+}
+.bar {
+  flex-shrink: 0;
+  width: 64%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+}
+.bar.pending + .bar.paid {
+  border-top: 2px solid white;
+  border-radius: 0;
+}
+.bar-value {
+  margin-bottom: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bar-label {
+  position: absolute;
+  top: 100%;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bar-tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  visibility: hidden;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 10px 30px rgba(23, 35, 51, 0.12);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bar-column:hover .bar-tip,
+.bar-column:focus .bar-tip {
+  visibility: visible;
+}
+.bar-tip.left {
+  left: 0;
+}
+.bar-tip.right {
+  right: 0;
+}
+.bar-tip.middle {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bar-tip p {
+  margin: 4px 0 0;
+}
+.revenue-breakdown .scroll-table {
+  margin-top: 16px;
+}
+.scroll-table .data-table-scroll {
+  max-height: 420px;
+  overflow: auto;
+}
+.scroll-table th {
+  position: sticky;
+  top: 0;
+}
+.total-row td {
+  background: #e6f2ff;
+  font-weight: bold;
+}
+.pending-orders {
+  margin: 24px 0;
+}
+.pending-orders .admin-section-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.pending-orders .admin-section-head .sold {
+  font-size: 18px;
+}
+.pending-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.pending-groups li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .pending-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- Trang Đánh giá ---------- */

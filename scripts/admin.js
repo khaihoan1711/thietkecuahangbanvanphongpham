@@ -19,6 +19,11 @@ const adminSections = [
   { id: "thong-ke", label: "Thống kê", icon: "★", href: "#quan-tri/thong-ke" },
 ];
 
+// Giai đoạn mặc định của trang thống kê: từ 28/09/2026 đến hôm nay.
+function defaultSalesPeriod() {
+  return { from: dayKey(REVENUE_START), to: dayKey(new Date()) };
+}
+
 // Bộ lọc và trạng thái hiện tại của các trang quản trị.
 const adminState = {
   section: "",
@@ -30,8 +35,12 @@ const adminState = {
   expandedCategoryId: null,
   // Trang thống kê: "sold" (số lượng bán) hoặc "revenue" (tiền hàng)
   salesSort: "sold",
-  // Trang thống kê: "since-start" (từ 28/09/2026) hoặc "all" (toàn bộ thời gian)
-  salesPeriod: "since-start",
+  // Trang thống kê: ngày đang nhập ở hai ô "Từ ngày – Đến ngày" và giai đoạn hợp lệ gần nhất
+  salesDraft: defaultSalesPeriod(),
+  salesPeriod: defaultSalesPeriod(),
+  // Doanh thu theo "month" hoặc "day"; loại "both", "paid" (đã thu) hoặc "pending" (chờ thu)
+  salesUnit: "month",
+  salesKind: "both",
   // Trang đánh giá: lọc số sao, lọc đã / chưa trả lời, đánh giá đang viết phản hồi
   reviewStars: "all",
   reviewReply: "all",
@@ -46,7 +55,10 @@ function resetAdminFilters() {
   adminState.role = "all";
   adminState.expandedCategoryId = null;
   adminState.salesSort = "sold";
-  adminState.salesPeriod = "since-start";
+  adminState.salesDraft = defaultSalesPeriod();
+  adminState.salesPeriod = defaultSalesPeriod();
+  adminState.salesUnit = "month";
+  adminState.salesKind = "both";
   adminState.reviewStars = "all";
   adminState.reviewReply = "all";
   adminState.replyingId = null;
@@ -199,6 +211,7 @@ function refreshAdminTable() {
   if (adminState.section === "don-hang") refreshOrdersTable();
   if (adminState.section === "nguoi-dung") refreshUsersTable();
   if (adminState.section === "danh-gia") refreshReviewsList();
+  if (adminState.section === "thong-ke") refreshSalesStats();
 }
 
 function rerenderAdmin() {
@@ -226,13 +239,17 @@ function handleAdminFilter(event) {
     return;
   }
 
-  adminState[name] = event.target.value;
+  // Hai ô "Từ ngày", "Đến ngày" của trang thống kê.
+  if (name === "salesFrom" || name === "salesTo") {
+    changeSalesPeriod({
+      ...adminState.salesDraft,
+      [name === "salesFrom" ? "from" : "to"]: event.target.value,
+    });
 
-  // Trang thống kê không có bảng riêng để làm mới: vẽ lại cả trang theo cách sắp xếp mới.
-  if (name === "salesSort" || name === "salesPeriod") {
-    rerenderAdmin();
     return;
   }
+
+  adminState[name] = event.target.value;
 
   refreshAdminTable();
 }
@@ -645,10 +662,419 @@ function stockPillHtml(stock) {
 
 // Trang "Thống kê bán hàng". Cách tính giống trang Tổng quan và biểu đồ doanh thu:
 // doanh thu chỉ gồm đơn đã giao; đơn chưa giao xong được tách riêng là "đang chờ thu".
+// Mọi số liệu theo giai đoạn "Từ ngày – Đến ngày" do Admin chọn (theo ngày đặt).
+// Hai ô ngày nằm ngoài phần được vẽ lại (#sales-body) để không mất con trỏ khi đang nhập.
 function salesStatsHtml() {
-  const start = adminState.salesPeriod === "all" ? null : REVENUE_START;
-  const summary = getSalesSummary(start);
-  const sales = getProductSales(start);
+  const dateInput = (name, label, value) => /* HTML */ `
+    <label>
+      ${label}
+      <input
+        type="date"
+        data-admin-filter="${name}"
+        value="${esc(value)}"
+      />
+    </label>
+  `;
+
+  return /* HTML */ `
+    ${pageHeaderHtml(
+      "Thống kê bán hàng",
+      "Doanh thu chỉ tính đơn đã giao, giống trang Tổng quan và biểu đồ doanh thu. Đơn chưa giao xong được tính riêng; đơn đã hủy không tính.",
+    )}
+    <section
+      class="period-picker"
+      aria-label="Giai đoạn thống kê"
+    >
+      <div class="period-row">
+        ${dateInput("salesFrom", "Từ ngày", adminState.salesDraft.from)}
+        ${dateInput("salesTo", "Đến ngày", adminState.salesDraft.to)}
+        <div
+          class="period-presets"
+          id="sales-presets"
+        ></div>
+      </div>
+      <p
+        class="period-error"
+        id="sales-error"
+        role="alert"
+      ></p>
+      <p
+        class="period-text muted"
+        id="sales-period-text"
+      ></p>
+    </section>
+    <div id="sales-body"></div>
+  `;
+}
+
+// Vẽ lại số liệu thống kê theo giai đoạn, loại doanh thu và cách sắp xếp đang chọn.
+function refreshSalesStats() {
+  const { salesDraft } = adminState;
+  const error = getPeriodError(salesDraft);
+
+  document.getElementById("sales-presets").innerHTML = getPeriodPresets()
+    .map(({ label, from, to }) => {
+      const active = salesDraft.from === from && salesDraft.to === to;
+
+      return /* HTML */ `
+        <button
+          type="button"
+          class="${active ? "active" : ""}"
+          aria-pressed="${active}"
+          data-action="sales-preset"
+          data-from="${from}"
+          data-to="${to}"
+        >
+          ${esc(label)}
+        </button>
+      `;
+    })
+    .join("");
+  document.getElementById("sales-error").textContent = error
+    ? error + " Số liệu bên dưới vẫn theo giai đoạn chọn trước đó."
+    : "";
+
+  document.getElementById("sales-period-text").innerHTML = error
+    ? ""
+    : "Đang xem số liệu <b>" + getPeriodText(salesDraft) + "</b>";
+
+  for (const input of document.querySelectorAll(".period-picker input")) {
+    input.classList.toggle("invalid", Boolean(error));
+  }
+
+  document.getElementById("sales-body").innerHTML = salesBodyHtml();
+}
+
+// Đổi giai đoạn. Nếu chọn sai ngày thì chỉ báo lỗi, số liệu giữ theo giai đoạn cũ.
+function changeSalesPeriod(next) {
+  adminState.salesDraft = next;
+
+  if (!getPeriodError(next)) {
+    adminState.salesPeriod = next;
+  }
+
+  refreshSalesStats();
+}
+
+actions["sales-preset"] = (button) => {
+  const { from, to } = button.dataset;
+
+  document.querySelector('[data-admin-filter="salesFrom"]').value = from;
+  document.querySelector('[data-admin-filter="salesTo"]').value = to;
+  changeSalesPeriod({ from, to });
+};
+
+// Bấm "Theo tháng / Theo ngày" hoặc "Cả hai / Đã thu / Đang chờ thu".
+actions["sales-option"] = (button) => {
+  const { name, value } = button.dataset;
+
+  adminState[name] = value;
+  refreshSalesStats();
+  document
+    .querySelector(
+      '[data-action="sales-option"][data-name="' +
+        name +
+        '"][data-value="' +
+        value +
+        '"]',
+    )
+    .focus({ preventScroll: true });
+};
+
+// Nhóm nút chọn một trong nhiều giá trị của adminState[name].
+function segmentedHtml(name, label, options) {
+  return (
+    '<div class="segmented" role="group" aria-label="' +
+    label +
+    '">' +
+    options
+      .map(
+        ([value, text]) => /* HTML */ `
+          <button
+            type="button"
+            class="${adminState[name] === value ? "active" : ""}"
+            aria-pressed="${adminState[name] === value}"
+            data-action="sales-option"
+            data-name="${name}"
+            data-value="${value}"
+          >
+            ${text}
+          </button>
+        `,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+
+// Biểu đồ cột: mỗi cột là một tháng hoặc một ngày, chồng "đã thu" và "đang chờ thu".
+// Rê chuột (hoặc Tab) vào một cột để xem số tiền; nhiều ngày thì cuộn ngang.
+function revenueBarsHtml(data) {
+  const { salesUnit: unit, salesKind: kind } = adminState;
+  const plotHeight = 220;
+  const bars = data.map((item) => ({
+    ...item,
+    paidShown: kind === "pending" ? 0 : item.paid,
+    pendingShown: kind === "paid" ? 0 : item.pending,
+  }));
+  const top = niceMax(
+    Math.max(0, ...bars.map((item) => item.paidShown + item.pendingShown)) * 1.1,
+  );
+  const ticks = [1, 0.75, 0.5, 0.25, 0];
+  const isDense = data.length > 14;
+  const minWidth = unit === "month" ? 56 : isDense ? 11 : 48;
+  const height = (value) => (value / top) * plotHeight + "px";
+  const axis = ticks
+    .map(
+      (ratio) =>
+        '<span style="top: ' +
+        (1 - ratio) * 100 +
+        '%">' +
+        (ratio === 0 ? "0" : formatShort(ratio * top)) +
+        "</span>",
+    )
+    .join("");
+  const grid = ticks
+    .map((ratio) => '<i style="top: ' + (1 - ratio) * 100 + '%"></i>')
+    .join("");
+  const columns = bars
+    .map((item, index) => {
+      const total = item.paidShown + item.pendingShown;
+      const position = index / Math.max(1, bars.length - 1);
+      const side = position < 0.3 ? "left" : position > 0.7 ? "right" : "middle";
+
+      return /* HTML */ `
+        <div
+          class="bar-column"
+          tabindex="0"
+          role="img"
+          aria-label="${item.title}: đã thu ${money(item.paid)}, đang chờ thu ${money(
+            item.pending,
+          )}"
+        >
+          ${unit === "month" && total > 0
+            ? '<b class="bar-value">' + formatShort(total) + "</b>"
+            : ""}
+          ${item.pendingShown > 0
+            ? '<span class="bar pending" style="height: ' +
+              height(item.pendingShown) +
+              '"></span>'
+            : ""}
+          ${item.paidShown > 0
+            ? '<span class="bar paid" style="height: ' +
+              height(item.paidShown) +
+              '"></span>'
+            : ""}
+          ${!isDense || index % 4 === 0
+            ? '<small class="bar-label">' + item.label + "</small>"
+            : ""}
+          <div
+            class="bar-tip ${side}"
+            aria-hidden="true"
+          >
+            <strong>${item.title}</strong>
+            ${kind === "pending"
+              ? ""
+              : `<p><i class="key paid"></i>Đã thu <b>${money(item.paid)}</b> · ${item.paidCount} đơn</p>`}
+            ${kind === "paid"
+              ? ""
+              : `<p><i class="key pending"></i>Chờ thu <b>${money(item.pending)}</b> · ${item.pendingCount} đơn</p>`}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  return /* HTML */ `
+    <div class="bar-chart">
+      <div
+        class="bar-axis"
+        aria-hidden="true"
+      >
+        ${axis}
+      </div>
+      <div class="bar-scroll">
+        <div
+          class="bar-plot"
+          style="min-width: ${data.length * minWidth}px"
+        >
+          ${grid}${columns}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Doanh thu hai loại (đã thu, đang chờ thu) theo tháng hoặc theo ngày: biểu đồ và bảng số liệu.
+function revenueBreakdownHtml(start, end) {
+  const { salesUnit: unit, salesKind: kind } = adminState;
+  const data = getRevenueSeries(unit, start, end);
+  // Bảng: chỉ các tháng / ngày có đơn, mới nhất đứng đầu.
+  const rows = data.filter((item) => item.paidCount + item.pendingCount > 0).reverse();
+  const total = (pick) => data.reduce((sum, item) => sum + pick(item), 0);
+  const tableRows =
+    /* HTML */ `
+      <tr class="total-row">
+        <td>Cả giai đoạn</td>
+        <td>${total((item) => item.paidCount)}</td>
+        <td>${money(total((item) => item.paid))}</td>
+        <td>${total((item) => item.pendingCount)}</td>
+        <td>${money(total((item) => item.pending))}</td>
+        <td>${money(total((item) => item.paid + item.pending))}</td>
+      </tr>
+    ` +
+    rows
+      .map(
+        (item) => /* HTML */ `
+          <tr>
+            <td><b>${item.title}</b></td>
+            <td>${item.paidCount || "—"}</td>
+            <td>${item.paid ? money(item.paid) : "—"}</td>
+            <td>${item.pendingCount || "—"}</td>
+            <td>${item.pending ? money(item.pending) : "—"}</td>
+            <td><b>${money(item.paid + item.pending)}</b></td>
+          </tr>
+        `,
+      )
+      .join("");
+  const content =
+    rows.length === 0
+      ? '<p class="data-table-empty">Không có đơn hàng nào trong giai đoạn này.</p>'
+      : /* HTML */ `
+          <ul class="bar-legend">
+            ${kind === "pending"
+              ? ""
+              : '<li><i class="key paid"></i>Đã thu (đơn đã giao)</li>'}
+            ${kind === "paid"
+              ? ""
+              : '<li><i class="key pending"></i>Đang chờ thu (đơn chưa giao xong)</li>'}
+          </ul>
+          ${revenueBarsHtml(data)}
+          <div class="scroll-table">
+            ${tableHtml(
+              [
+                unit === "month" ? "Tháng" : "Ngày",
+                "Đơn đã giao",
+                "Đã thu",
+                "Đơn chờ thu",
+                "Đang chờ thu",
+                "Tổng cộng",
+              ],
+              tableRows,
+              rows.length,
+            )}
+          </div>
+        `;
+
+  return /* HTML */ `
+    <section class="panel revenue-breakdown">
+      <div class="chart-head">
+        <div>
+          <h3>Doanh thu ${unit === "month" ? "theo tháng" : "theo ngày"}</h3>
+          <p class="muted">Tính theo ngày khách đặt hàng</p>
+        </div>
+        <div class="segmented-group">
+          ${segmentedHtml("salesKind", "Loại doanh thu", [
+            ["both", "Cả hai"],
+            ["paid", "Đã thu"],
+            ["pending", "Đang chờ thu"],
+          ])}
+          ${segmentedHtml("salesUnit", "Xem theo", [
+            ["month", "Theo tháng"],
+            ["day", "Theo ngày"],
+          ])}
+        </div>
+      </div>
+      ${content}
+    </section>
+  `;
+}
+
+// Từng đơn đang chờ thu tiền (chờ xác nhận, đã xác nhận, đang giao) để Admin đối chiếu.
+function pendingOrdersHtml(list) {
+  const total = (values) => values.reduce((sum, order) => sum + order.total, 0);
+  const groups = ORDER_STATUSES.filter((status) => !isFinalStatus(status.value))
+    .map((status) => {
+      const group = list.filter((order) => order.status === status.value);
+
+      return /* HTML */ `
+        <li>
+          <span>
+            ${statusBadge(status.value)}
+            <span class="muted">${group.length} đơn</span>
+          </span>
+          <strong>${money(total(group))}</strong>
+        </li>
+      `;
+    })
+    .join("");
+  const rows = list
+    .map(
+      (order) => /* HTML */ `
+        <tr>
+          <td><b>${esc(order.id)}</b></td>
+          <td>${esc(order.customer.fullName)}</td>
+          <td class="muted">${formatDate(order.createdAt)}</td>
+          <td>${order.payment === "bank" ? "Chuyển khoản" : "Khi nhận hàng"}</td>
+          <td>${statusBadge(order.status)}</td>
+          <td><b>${money(order.total)}</b></td>
+          <td class="cell-actions">
+            <button
+              type="button"
+              class="link"
+              data-action="order-open"
+              data-id="${esc(order.id)}"
+            >
+              Chi tiết
+            </button>
+          </td>
+        </tr>
+      `,
+    )
+    .join("");
+
+  return /* HTML */ `
+    <section class="pending-orders">
+      <div class="admin-section-head">
+        <div>
+          <h3>Đơn đang chờ thu (${list.length})</h3>
+          <p class="muted">
+            Chuyển đơn sang “Đã giao hàng” thì tiền được tính vào doanh thu đã thu.
+          </p>
+        </div>
+        <p class="muted">
+          Tổng chờ thu
+          <b class="sold">${money(total(list))}</b>
+        </p>
+      </div>
+      <ul class="pending-groups">
+        ${groups}
+      </ul>
+      <div class="scroll-table">
+        ${tableHtml(
+          [
+            "Mã đơn",
+            "Khách hàng",
+            "Ngày đặt",
+            "Thanh toán",
+            "Trạng thái",
+            "Chờ thu",
+            "Thao tác",
+          ],
+          rows,
+          list.length,
+          "Không có đơn nào đang chờ thu trong giai đoạn này.",
+        )}
+      </div>
+    </section>
+  `;
+}
+
+// Phần số liệu của trang thống kê (mọi thứ bên dưới ô chọn giai đoạn).
+function salesBodyHtml() {
+  const { start, end } = getPeriodBounds(adminState.salesPeriod);
+  const summary = getSalesSummary(start, end);
+  const sales = getProductSales(start, end);
   const rows = [...sales].sort((a, b) =>
     adminState.salesSort === "revenue"
       ? b.revenue - a.revenue || b.sold - a.sold
@@ -739,32 +1165,8 @@ function salesStatsHtml() {
           )
           .join("") +
         "</ul>";
-  const periodSelect = /* HTML */ `
-    <label class="sales-sort">
-      Giai đoạn
-      <select data-admin-filter="salesPeriod">
-        <option
-          value="since-start"
-          ${adminState.salesPeriod === "all" ? "" : "selected"}
-        >
-          Từ 28/09/2026 đến nay
-        </option>
-        <option
-          value="all"
-          ${adminState.salesPeriod === "all" ? "selected" : ""}
-        >
-          Toàn bộ thời gian
-        </option>
-      </select>
-    </label>
-  `;
 
   return /* HTML */ `
-    ${pageHeaderHtml(
-      "Thống kê bán hàng",
-      "Doanh thu chỉ tính đơn đã giao, giống trang Tổng quan và biểu đồ doanh thu. Đơn chưa giao xong được tính riêng; đơn đã hủy không tính.",
-      periodSelect,
-    )}
     <div class="stat-grid">
       ${statCardHtml(
         "Doanh thu (đơn đã giao)",
@@ -776,7 +1178,7 @@ function salesStatsHtml() {
         "Đang chờ thu",
         money(summary.pendingRevenue),
         "⏳",
-        summary.pendingCount + " đơn chờ xác nhận / đang giao",
+        summary.pendingCount + " đơn chưa giao xong",
       )}
       ${statCardHtml(
         "Sản phẩm đã bán",
@@ -804,6 +1206,8 @@ function salesStatsHtml() {
       <span class="muted">=</span>
       <b class="sold">${money(summary.revenue)}</b>
     </p>
+    ${revenueBreakdownHtml(start, end)}
+    ${pendingOrdersHtml(getPendingOrders(start, end))}
     <section>
       <div class="admin-section-head">
         <h3>Sản phẩm bán chạy</h3>

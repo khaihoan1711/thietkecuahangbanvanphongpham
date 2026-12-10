@@ -12,7 +12,7 @@ export default function StatCard({
   note?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-5">
+    <div className="min-w-0 rounded-xl border border-line bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink-muted">{label}</p>

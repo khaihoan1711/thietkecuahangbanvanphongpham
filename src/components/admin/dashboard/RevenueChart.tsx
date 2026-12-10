@@ -13,7 +13,7 @@ const BASE_Y = PAD.top + PLOT_H;
 const INSET = 36;
 
 // 1.250.000 -> "1,25 tr", 85.000 -> "85k"
-function formatShort(value: number) {
+export function formatShort(value: number) {
   if (value >= 1_000_000) {
     const millions = Math.round((value / 1_000_000) * 100) / 100;
 
@@ -28,7 +28,7 @@ function formatShort(value: number) {
 }
 
 // Làm tròn mức cao nhất của trục dọc thành số "đẹp" (1, 2, 2,5, 5 × 10^n).
-function niceMax(value: number) {
+export function niceMax(value: number) {
   if (value <= 0) {
     return 100_000;
   }
